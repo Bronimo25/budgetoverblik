@@ -300,6 +300,21 @@
   /* ---- Modal ---- */
   .modal-overlay{position:fixed;inset:0;background:rgba(20,18,15,.5);display:none;align-items:center;justify-content:center;padding:1rem;z-index:50;}
   .modal-overlay.show{display:flex;}
+  /* ---------- Login (kort-look som Indkøb, Træning og Cyklus) ---------- */
+  .auth-screen{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;align-items:center;justify-content:center;padding:1.5rem;overflow-y:auto;}
+  .auth-screen.show{display:flex;}
+  .auth-card{width:100%;max-width:380px;background:var(--bg-alt);border:1px solid var(--line);border-radius:22px;padding:1.6rem 1.4rem;box-shadow:var(--shadow);box-sizing:border-box;}
+  .auth-hidden{display:none !important;}
+  .auth-logo{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto;}
+  .auth-card h1{font-family:'Source Serif 4',Georgia,serif;font-size:1.8rem;font-weight:600;margin:.5rem 0 .2rem;text-align:center;color:var(--ink);}
+  .auth-card p{text-align:center;color:var(--muted);margin:0 0 1.2rem;font-size:.92rem;line-height:1.45;}
+  .auth-input{display:block;width:100%;box-sizing:border-box;height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg-alt);color:var(--ink);padding:0 .85rem;font-family:'Inter',sans-serif;font-size:16px;margin:0 0 .6rem;outline:none;}
+  .auth-input:focus{border-color:var(--accent);}
+  .auth-btn{display:block;width:100%;height:50px;border-radius:14px;font-size:1rem;font-weight:600;padding:0;}
+  .auth-links{display:flex;justify-content:space-between;margin-top:.4rem;}
+  .auth-links .link-btn,.auth-links .link-btn:hover{background:none;border:none;color:var(--accent);font-weight:600;font-size:.88rem;padding:.4rem .2rem;}
+  .auth-err{min-height:1.3rem;font-size:.86rem;color:var(--negative);text-align:center;margin-top:.7rem;line-height:1.4;}
+  .auth-err.ok{color:var(--positive);}
   .modal{background:var(--bg-alt);border-radius:18px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;padding:1.5rem;box-shadow:var(--shadow);}
   .modal h3{font-family:'Source Serif 4',serif;color:var(--ink);margin:0 0 1.1rem;font-size:1.15rem;}
   .modal-field{margin-bottom:.9rem;}
@@ -349,16 +364,26 @@
 </head>
 <body>
 
-<div class="modal-overlay show" id="authOverlay" style="z-index:100;">
-  <div class="modal">
-    <h3>Log ind — Budgetoverblik</h3>
-    <div class="modal-field"><label>E-mail</label><input type="email" id="authEmail" autocomplete="username"></div>
-    <div class="modal-field"><label>Adgangskode</label><input type="password" id="authPassword" autocomplete="current-password"></div>
-    <p id="authError" style="color:var(--negative);font-size:.85rem;min-height:1.2em;"></p>
-    <div class="btn-row" style="justify-content:flex-end;gap:.6rem;">
-      <button class="secondary" id="authSignupBtn" type="button">Opret konto</button>
-      <button id="authLoginBtn" type="button">Log ind</button>
-    </div>
+<div class="auth-screen show" id="authOverlay">
+  <div class="auth-card" id="loginCard">
+    <img class="auth-logo" src="icons/icon-192.png" alt="">
+    <h1>Budgetoverblik</h1>
+    <p>Familiens budget, posteringer og lån. Log ind med samme konto som indkøb, træning og cyklus.</p>
+    <input class="auth-input" id="authEmail" type="email" placeholder="E-mail" autocomplete="username" inputmode="email" aria-label="E-mail">
+    <input class="auth-input" id="authPassword" type="password" placeholder="Adgangskode" autocomplete="current-password" aria-label="Adgangskode">
+    <button class="auth-btn" id="authLoginBtn" type="button">Log ind</button>
+    <div class="auth-links"><button class="link-btn" id="authForgotBtn" type="button">Glemt adgangskode?</button><button class="link-btn" id="authSignupBtn" type="button">Opret konto</button></div>
+    <div class="auth-err" id="authError"></div>
+  </div>
+  <!-- Ny adgangskode (vises når man kommer fra linket i nulstillings-mailen) -->
+  <div class="auth-card auth-hidden" id="recoveryCard">
+    <img class="auth-logo" src="icons/icon-192.png" alt="">
+    <h1>Ny adgangskode</h1>
+    <p>Vælg en ny adgangskode. Den gælder også i indkøb, træning og cyklus.</p>
+    <input class="auth-input" id="newPassword" type="password" placeholder="Ny adgangskode" autocomplete="new-password" minlength="6" aria-label="Ny adgangskode">
+    <input class="auth-input" id="newPassword2" type="password" placeholder="Gentag adgangskode" autocomplete="new-password" aria-label="Gentag adgangskode">
+    <button class="auth-btn" id="recoverySaveBtn" type="button">Gem ny adgangskode</button>
+    <div class="auth-err" id="recoveryError"></div>
   </div>
 </div>
 
@@ -3893,6 +3918,9 @@ if(!window.supabase || typeof window.supabase.createClient !== 'function'){
   if(errEl) errEl.textContent = 'Kunne ikke indlæse Supabase-biblioteket (tjek internetforbindelsen og genindlæs siden).';
   throw new Error('Supabase-js blev ikke indlæst fra CDN');
 }
+// Kommer vi fra linket i "glemt adgangskode"-mailen? (læses før supabase-js rydder adresselinjen)
+let recoveryMode = /type=recovery/.test(location.hash + location.search);
+const hashAuthErr = new URLSearchParams(location.hash.slice(1)).get('error_description');
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let budgetRowId = null;
@@ -4001,9 +4029,11 @@ document.getElementById('authLoginBtn').addEventListener('click', async () => {
   const password = document.getElementById('authPassword').value;
   const errEl = document.getElementById('authError');
   errEl.textContent = 'Logger ind…';
+  errEl.classList.remove('ok');
+  if(!email || !password){ errEl.textContent = 'Udfyld e-mail og adgangskode.'; return; }
   try{
     const { error } = await sb.auth.signInWithPassword({email, password});
-    errEl.textContent = error ? error.message : '';
+    errEl.textContent = error ? (error.message === 'Invalid login credentials' ? 'Forkert e-mail eller adgangskode.' : error.message) : '';
   }catch(err){
     errEl.textContent = 'Teknisk fejl: ' + (err && err.message ? err.message : err);
   }
@@ -4012,6 +4042,8 @@ document.getElementById('authSignupBtn').addEventListener('click', async () => {
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   const errEl = document.getElementById('authError');
+  errEl.classList.remove('ok');
+  if(!email || password.length < 6){ errEl.textContent = 'Skriv e-mail og en adgangskode på mindst 6 tegn.'; return; }
   errEl.textContent = 'Opretter konto…';
   try{
     const { error } = await sb.auth.signUp({email, password});
@@ -4025,7 +4057,50 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
   location.reload();
 });
 
+/* ---------- Glemt adgangskode ---------- */
+function showRecovery(){
+  document.getElementById('authOverlay').classList.add('show');
+  document.getElementById('appRoot').style.display = 'none';
+  document.getElementById('loginCard').classList.add('auth-hidden');
+  document.getElementById('recoveryCard').classList.remove('auth-hidden');
+  setTimeout(() => document.getElementById('newPassword').focus(), 100);
+}
+if(hashAuthErr){
+  recoveryMode = false;
+  history.replaceState(null, '', location.pathname);
+  document.getElementById('authError').textContent = 'Linket virker ikke længere. Bed om et nyt med "Glemt adgangskode?".';
+}
+document.getElementById('authForgotBtn').addEventListener('click', async () => {
+  const email = document.getElementById('authEmail').value.trim();
+  const el = document.getElementById('authError'); el.classList.remove('ok');
+  if(!email || !email.includes('@')){ el.textContent = 'Skriv din e-mail i feltet ovenfor og tryk igen.'; document.getElementById('authEmail').focus(); return; }
+  el.textContent = 'Sender mail…';
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  if(error){ el.textContent = /rate|seconds|limit/i.test(error.message) ? 'Der er sendt for mange mails lige nu — vent lidt og prøv igen.' : error.message; return; }
+  el.classList.add('ok');
+  el.textContent = `Hvis ${email} har en konto, er der sendt en mail med et link til at vælge ny adgangskode. Tjek også spam.`;
+});
+async function saveNewPassword(){
+  const p1 = document.getElementById('newPassword').value, p2 = document.getElementById('newPassword2').value;
+  const el = document.getElementById('recoveryError');
+  if(p1.length < 6){ el.textContent = 'Adgangskoden skal være mindst 6 tegn.'; return; }
+  if(p1 !== p2){ el.textContent = 'De to adgangskoder er ikke ens.'; return; }
+  el.textContent = 'Gemmer…';
+  const { error } = await sb.auth.updateUser({ password: p1 });
+  if(error){ el.textContent = /different from the old/i.test(error.message) ? 'Vælg en anden adgangskode end den gamle.' : error.message; return; }
+  recoveryMode = false;
+  history.replaceState(null, '', location.pathname);
+  document.getElementById('recoveryCard').classList.add('auth-hidden');
+  document.getElementById('loginCard').classList.remove('auth-hidden');
+  bootAfterAuth();
+}
+document.getElementById('recoverySaveBtn').addEventListener('click', saveNewPassword);
+document.getElementById('newPassword2').addEventListener('keydown', e => { if(e.key === 'Enter') saveNewPassword(); });
+document.getElementById('authPassword').addEventListener('keydown', e => { if(e.key === 'Enter') document.getElementById('authLoginBtn').click(); });
+
 sb.auth.onAuthStateChange((event, session) => {
+  if(event === 'PASSWORD_RECOVERY'){ recoveryMode = true; showRecovery(); return; }
+  if(session && recoveryMode){ showRecovery(); return; }
   if(session){ bootAfterAuth(); }
   else {
     document.getElementById('authOverlay').classList.add('show');
