@@ -313,6 +313,7 @@
   /* ---- Modal ---- */
   .modal-overlay{position:fixed;inset:0;background:rgba(20,18,15,.5);display:none;align-items:center;justify-content:center;padding:1rem;z-index:50;}
   .modal-overlay.show{display:flex;}
+  .shift-note{font-size:.7rem;font-weight:600;color:var(--positive);white-space:nowrap;}
   .chart-filter-note{font-size:.74rem;color:var(--accent);font-weight:600;margin:-.2rem 0 .4rem;}
   .suspect-row{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin-top:.3rem;}
   .suspect-badge{font-size:.72rem;font-weight:600;color:#9A6A00;background:#F6E7C1;border-radius:6px;padding:.12rem .4rem;}
@@ -966,6 +967,9 @@
       <div class="modal-field checkbox-field">
         <label><input type="checkbox" id="settingBulkUndo"> Bulk-sletning sker med det samme, men kan fortrydes bagefter (i stedet for en bekræftelses-dialog)</label>
       </div>
+      <div class="modal-field checkbox-field">
+        <label><input type="checkbox" id="settingSalaryShift"> Løn udbetalt fra og med d. <input type="number" id="settingSalaryShiftDay" min="1" max="31" style="width:3.6em;padding:.2rem .3rem;"> tæller i næste måned (den er til næste måneds udgifter). Gælder kategorien "Løn &amp; indkomst" i grafer, netto, budget og månedsfiltre — listen viser stadig den rigtige dato.</label>
+      </div>
     </div>
 
     <h2 style="margin-top:2rem;">Forslag: faste udgifter</h2>
@@ -1251,7 +1255,7 @@ function computeGrossByMonth(txList, amountFn){
   amountFn = amountFn || (t => t.amount);
   const byMonth = {};
   txList.forEach(t => {
-    const mk = monthKey(t.date);
+    const mk = monthKey(bdate(t));
     if(!byMonth[mk]) byMonth[mk] = {income:0, expense:0};
     const amt = amountFn(t);
     if(amt >= 0) byMonth[mk].income += amt; else byMonth[mk].expense += Math.abs(amt);
@@ -1299,8 +1303,19 @@ let settings = {
   categorySuggestFromHistory: true, // (1) foreslå kategori ud fra tidligere manuelle rettelser af samme tekst
   duplicateWarning: true,           // (2) advar om posteringer der ligner eksisterende (samme dato+beløb, anden tekst)
   fixedExpenseDetection: true,      // (3) find mønstre der ligner faste udgifter og foreslå at markere dem
-  bulkDeleteUndo: true              // (7) bulk-sletning sker uden bekræftelses-dialog, men kan fortrydes kort efter
+  bulkDeleteUndo: true,             // (7) bulk-sletning sker uden bekræftelses-dialog, men kan fortrydes kort efter
+  salaryShift: true,                // (8) løn udbetalt sidst på måneden tæller i næste måned (den er tiltænkt næste måneds udgifter)
+  salaryShiftDay: 25,               //     fra og med denne dag i måneden (lønnen kommer 26.–31.; fx overskydende skat d. 23. flyttes ikke)
+  salaryShiftCategories: ['Løn & indkomst']
 };
+// Budget-dato: den dato en postering regnes med i grafer, netto, budget og månedsfiltre.
+// Løn (indtægt i løn-kategorierne) udbetalt fra og med salaryShiftDay flyttes til d. 1. i næste måned. Alt andet = rigtig dato.
+function isShiftedSalary(t){
+  if(!settings.salaryShift || !t || !t.date || !(t.amount > 0)) return false;
+  const cats = Array.isArray(settings.salaryShiftCategories) ? settings.salaryShiftCategories : ['Løn & indkomst'];
+  return cats.includes(t.category) && t.date.getDate() >= (+settings.salaryShiftDay || 25);
+}
+function bdate(t){ return isShiftedSalary(t) ? new Date(t.date.getFullYear(), t.date.getMonth() + 1, 1) : t.date; }
 let ignoredFixedCandidates = new Set(); // normaliserede tekster brugeren har afvist som "fast udgift"-forslag
 let ignoredDuplicateGroups = new Set(); // dato+beløb-nøgler brugeren har markeret som "ikke en dublet"
 let ignoredTransferPairs = new Set(); // par af posterings-id'er brugeren har markeret som "ikke en intern overførsel"
@@ -1491,8 +1506,8 @@ function computeBudgetActuals(year){
   const catLines = lines.filter(l => !budgetKeywords(l).length && l.matchCategory);
   const unb = {};
   transactions.forEach(t => {
-    if(t.date.getFullYear() !== year || isExcludedCategory(t.category)) return;
-    const m = t.date.getMonth();
+    if(bdate(t).getFullYear() !== year || isExcludedCategory(t.category)) return;
+    const m = bdate(t).getMonth();
     const d = String(t.desc || '').toLowerCase();
     let hit = null;
     for(const k of kwLines){
@@ -1603,7 +1618,7 @@ function renderMonthComparison(){
   const netThis = {}, netPrev = {};
   transactions.forEach(t => {
     if(isExcludedCategory(t.category)) return;
-    const key = monthKey(t.date);
+    const key = monthKey(bdate(t));
     if(key === thisKey) netThis[t.category] = (netThis[t.category]||0) + t.amount;
     if(key === prevKey) netPrev[t.category] = (netPrev[t.category]||0) + t.amount;
   });
@@ -1690,7 +1705,7 @@ function renderYearOverview(){
   const yearSel = document.getElementById('yoYear');
   if(!yearSel) return;
   const nowY = new Date().getFullYear();
-  const years = new Set(transactions.map(t => t.date.getFullYear()));
+  const years = new Set(transactions.map(t => bdate(t).getFullYear()));
   years.add(nowY);
   const sortedYears = [...years].sort((a,b) => b-a);
   const curVal = yearSel.value || String(nowY);
@@ -1699,7 +1714,7 @@ function renderYearOverview(){
   const selectedYear = +yearSel.value;
   setText('yoYearLabel', String(selectedYear));
 
-  const yearTx = transactions.filter(t => t.date.getFullYear() === selectedYear);
+  const yearTx = transactions.filter(t => bdate(t).getFullYear() === selectedYear);
   const yearTotalsTx = yearTx.filter(t => !isExcludedCategory(t.category));
   const {income, expense} = computeGrossTotals(yearTotalsTx);
   const net = income - expense;
@@ -1734,7 +1749,7 @@ function renderYearOverview(){
   const monthlyNet = []; // alle 12 måneder (også tomme, som 0) — bruges til den kumulerede saldo-graf herunder
   const rows = [];
   for(let m = 0; m < 12; m++){
-    const monthTx = yearTotalsTx.filter(t => t.date.getMonth() === m);
+    const monthTx = yearTotalsTx.filter(t => bdate(t).getMonth() === m);
     const {income: mi, expense: me} = computeGrossTotals(monthTx);
     const mn = mi - me;
     monthlyNet.push(mn);
@@ -1760,7 +1775,7 @@ function renderYearCompareChart(years){
   const netColor = isDark ? '#B08BC7' : '#8B5FA0';
   const incomeData = [], expenseData = [], netData = [];
   sorted.forEach(y => {
-    const tx = transactions.filter(t => t.date.getFullYear() === y && !isExcludedCategory(t.category));
+    const tx = transactions.filter(t => bdate(t).getFullYear() === y && !isExcludedCategory(t.category));
     const {income, expense} = computeGrossTotals(tx);
     incomeData.push(income);
     expenseData.push(expense);
@@ -2095,7 +2110,7 @@ function renderAarsbudget(){
   if(!yearSel) return;
   const nowY = new Date().getFullYear();
   const years = new Set([nowY, nowY + 1]);
-  transactions.forEach(t => years.add(t.date.getFullYear()));
+  transactions.forEach(t => years.add(bdate(t).getFullYear()));
   Object.keys(yearBudgets).forEach(y => { if(isFinite(+y)) years.add(+y); });
   const sortedYears = [...years].sort((a, b) => b - a);
   const cur = yearSel.value;
@@ -2316,10 +2331,10 @@ function askBudgetPercent(){
 }
 function buildLinesFromActuals(srcYear, pct){
   const f = 1 + pct / 100;
-  const tx = transactions.filter(t => t.date.getFullYear() === srcYear && !isExcludedCategory(t.category));
+  const tx = transactions.filter(t => bdate(t).getFullYear() === srcYear && !isExcludedCategory(t.category));
   const fixedGroups = {}, rest = {};
   tx.forEach(t => {
-    const m = t.date.getMonth();
+    const m = bdate(t).getMonth();
     if(t.fixed){
       const key = t.category + '|' + normalizeDescForHistory(t.desc);
       if(!fixedGroups[key]) fixedGroups[key] = {category: t.category, desc: t.desc, months: Array(12).fill(0)};
@@ -2597,14 +2612,14 @@ function populateMonthFilter(prefix, txList){
   if(!sel) return;
   const cur = sel.value;
   const monthNames = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
-  const keys = [...new Set(txList.map(t => monthKey(t.date)))].sort().reverse();
+  const keys = [...new Set(txList.map(t => monthKey(bdate(t))))].sort().reverse();
   sel.innerHTML = '<option value="">Alle måneder</option>' + keys.map(k => { const [y,m] = k.split('-'); return `<option value="${k}">${monthNames[+m-1]} ${y}</option>`; }).join('');
   setSelValues(sel, getFilterState(prefix).month);
 }
 function populateYearFilter(prefix, txList){
   const sel = document.getElementById('filterYear-'+prefix);
   if(!sel) return;
-  const years = new Set(txList.map(t => t.date.getFullYear()));
+  const years = new Set(txList.map(t => bdate(t).getFullYear()));
   years.add(new Date().getFullYear()); // indeværende år skal altid kunne vælges, også før der findes posteringer for det
   const sortedYears = [...years].sort((a,b) => b-a);
   sel.innerHTML = '<option value="">Alle år</option>' + sortedYears.map(y => `<option value="${y}">${y}</option>`).join('');
@@ -2762,8 +2777,8 @@ function applyTableFilters(prefix){
   const cats = fvals(st.category), pers = fvals(st.person), months = fvals(st.month), years = fvals(st.year), accts = fvals(st.account), revs = fvals(st.reviewed);
   if(cats.length) list = list.filter(t => cats.includes(t.category));
   if(pers.length) list = list.filter(t => t.assignments.some(a => pers.includes(a.person)));
-  if(months.length) list = list.filter(t => months.includes(monthKey(t.date)));
-  if(years.length) list = list.filter(t => years.includes(String(t.date.getFullYear())));
+  if(months.length) list = list.filter(t => months.includes(monthKey(bdate(t))));
+  if(years.length) list = list.filter(t => years.includes(String(bdate(t).getFullYear())));
   if(accts.length) list = list.filter(t => accts.includes(t.account));
   if(revs.length){
     const sus = revs.includes('suspect') ? suspectTransfers() : null;
@@ -3034,7 +3049,7 @@ function renderMonthBar(prefix, txList, amountFn){
   const months = {}, catTotal = {};
   txList.forEach(t => {
     const amt = amountFn(t); if(!amt) return;
-    const mk = monthKey(t.date);
+    const mk = monthKey(bdate(t));
     if(!months[mk]) months[mk] = {income: 0, byCat: {}};
     if(amt > 0) months[mk].income += amt;
     else { months[mk].byCat[t.category] = (months[mk].byCat[t.category] || 0) - amt; catTotal[t.category] = (catTotal[t.category] || 0) - amt; }
@@ -3127,7 +3142,8 @@ function renderTable(prefix, txList, person, amountFn){
     const catColor = (categories.find(c=>c.name===t.category)||{}).color || '#A6A196';
     const catTag = `<span class="tag" style="background:${catColor}26;color:${catColor}">${t.category}</span>`;
     const editBtn = `<button class="icon-btn" onclick="openModal('${t.id}')" title="Rediger">✎</button>`;
-    const fixedMark = (t.fixed ? ' <span title="Fast udgift" style="opacity:.55;">📌</span>' : '') + suspectMarkHTML(t);
+    const shiftNote = isShiftedSalary(t) ? ` <span class="shift-note" title="Løn udbetalt sidst på måneden regnes med i næste måned (Indstillinger)">→ tæller i ${MONTH_NAMES_FULL[bdate(t).getMonth()].toLowerCase()}</span>` : '';
+    const fixedMark = (t.fixed ? ' <span title="Fast udgift" style="opacity:.55;">📌</span>' : '') + shiftNote + suspectMarkHTML(t);
     const accountLabel = accountDisplayLabel(t.account);
     const accountNote = accountLabel ? `<div class="sub" style="margin-top:.1rem;">${accountLabel}</div>` : '';
     const noteVal = t.note || '';
@@ -3190,7 +3206,7 @@ function renderTable(prefix, txList, person, amountFn){
   if(showBulk && GROUP_BY_MONTH_PREFIXES.includes(prefix)){
     const groups = new Map();
     txList.forEach(t => {
-      const key = monthKey(t.date);
+      const key = monthKey(bdate(t));
       if(!groups.has(key)) groups.set(key, []);
       groups.get(key).push(t);
     });
@@ -3237,7 +3253,7 @@ function refreshReviewProgress(prefix){
   const fillEl = document.getElementById('reviewProgressFill-'+prefix);
   if(!cache || !fillEl) return;
   const yearFilter = fvals(getFilterState(prefix).year);
-  const scopedList = yearFilter.length ? cache.txList.filter(t => yearFilter.includes(String(t.date.getFullYear()))) : cache.txList;
+  const scopedList = yearFilter.length ? cache.txList.filter(t => yearFilter.includes(String(bdate(t).getFullYear()))) : cache.txList;
   const reviewedCount = scopedList.filter(t => t.reviewed).length;
   const reviewTotal = scopedList.length;
   const reviewPct = reviewTotal ? Math.round(reviewedCount/reviewTotal*100) : 0;
@@ -3247,7 +3263,7 @@ function refreshReviewProgress(prefix){
 function renderDashboard(prefix, txList, amountFn, person){
   // KPI'er og grafer følger det valgte år (hvis et er valgt) — ikke kun selve listen — så toppen af siden og posteringerne nedenunder altid stemmer overens.
   const yearFilter = fvals(getFilterState(prefix).year);
-  const scopedList = yearFilter.length ? txList.filter(t => yearFilter.includes(String(t.date.getFullYear()))) : txList;
+  const scopedList = yearFilter.length ? txList.filter(t => yearFilter.includes(String(bdate(t).getFullYear()))) : txList;
   const totalsList = scopedList.filter(t => !isExcludedCategory(t.category));
 
   // Godkendt-fremdrift: hvor mange af de posteringer der er i scope (alle kategorier, også "ude af total") er markeret godkendt
@@ -4317,11 +4333,15 @@ function syncSettingsUI(){
   document.getElementById('settingDuplicateWarning').checked = !!settings.duplicateWarning;
   document.getElementById('settingFixedDetection').checked = !!settings.fixedExpenseDetection;
   document.getElementById('settingBulkUndo').checked = !!settings.bulkDeleteUndo;
+  document.getElementById('settingSalaryShift').checked = !!settings.salaryShift;
+  document.getElementById('settingSalaryShiftDay').value = +settings.salaryShiftDay || 25;
 }
 document.getElementById('settingCategoryHistory').addEventListener('change', e => { settings.categorySuggestFromHistory = e.target.checked; renderAll(); });
 document.getElementById('settingDuplicateWarning').addEventListener('change', e => { settings.duplicateWarning = e.target.checked; renderAll(); });
 document.getElementById('settingFixedDetection').addEventListener('change', e => { settings.fixedExpenseDetection = e.target.checked; renderAll(); });
 document.getElementById('settingBulkUndo').addEventListener('change', e => { settings.bulkDeleteUndo = e.target.checked; renderAll(); });
+document.getElementById('settingSalaryShift').addEventListener('change', e => { settings.salaryShift = e.target.checked; renderAll(); });
+document.getElementById('settingSalaryShiftDay').addEventListener('change', e => { const d = Math.min(31, Math.max(1, parseInt(e.target.value, 10) || 25)); e.target.value = d; settings.salaryShiftDay = d; renderAll(); });
 syncSettingsUI();
 
 
