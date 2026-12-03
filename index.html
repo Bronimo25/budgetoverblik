@@ -162,6 +162,19 @@
   .select-all-row label{display:flex;align-items:center;gap:.5rem;cursor:pointer;font-size:.85rem;color:var(--muted);}
   .select-all-row input[type=checkbox]{width:17px;height:17px;cursor:pointer;}
   .filter-row input[type=text]{flex:1;min-width:160px;padding:.55rem .75rem;border:1px solid var(--line);border-radius:10px;font-family:'Inter', sans-serif;font-size:.85rem;background:var(--bg-alt);color:var(--ink);}
+  .mp-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem .75rem;border:1px solid var(--line);border-radius:10px;font-family:'Inter', sans-serif;font-size:.85rem;font-weight:400;background:var(--bg-alt);color:var(--ink);max-width:100%;min-width:0;text-align:left;}
+  .mp-btn:hover{background:var(--bg-alt);border-color:var(--accent);color:var(--ink);}
+  .mp-btn.active{border-color:var(--accent);background:var(--accent-soft);}
+  .mp-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px;}
+  .mp-count{font-size:.7rem;font-weight:700;background:var(--accent);color:#fff;border-radius:99px;padding:.05rem .4rem;}
+  .mp-caret{opacity:.6;font-size:.75rem;margin-left:auto;}
+  .mp-panel{position:fixed;z-index:200;background:var(--bg-alt);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow), 0 12px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;}
+  .mp-search{margin:.5rem .5rem .2rem;padding:.5rem .7rem;border:1px solid var(--line);border-radius:8px;font-family:'Inter',sans-serif;font-size:16px;background:var(--bg);color:var(--ink);}
+  .mp-list{overflow-y:auto;padding:.3rem 0;flex:1;}
+  .mp-opt{display:flex;align-items:center;gap:.6rem;padding:.5rem .85rem;font-size:.9rem;cursor:pointer;}
+  .mp-opt:hover{background:var(--accent-soft);}
+  .mp-opt input{width:18px;height:18px;accent-color:var(--accent);flex:none;}
+  .mp-foot{display:flex;gap:.5rem;justify-content:flex-end;padding:.5rem;border-top:1px solid var(--line);}
   .filter-row select{padding:.55rem .75rem;border:1px solid var(--line);border-radius:10px;font-family:'Inter', sans-serif;font-size:.85rem;background:var(--bg-alt);color:var(--ink);}
 
   .budget-row{padding:.6rem 0;border-bottom:1px solid var(--line);}
@@ -1219,7 +1232,7 @@ function suspectMarkHTML(t){
 }
 function updateSuspectOptionLabels(){
   const n = suspectTransfers().size;
-  document.querySelectorAll('select[id^="filterReviewed-"] option[value="suspect"]').forEach(o => { o.textContent = `⚠ Mulige interne overførsler (${n})`; });
+  document.querySelectorAll('select[id^="filterReviewed-"] option[value="suspect"]').forEach(o => { o.textContent = `⚠ Mulige interne overførsler (${n})`; mpUpdate(o.parentElement); });
 }
 
 function isExcludedCategory(catName){
@@ -2495,6 +2508,66 @@ function personTabHTML(person){
 }
 
 /* ---------- Filters & sorting ---------- */
+/* ---------- Multi-valg i filtre: en filterværdi er en liste (ældre gemte filtre med én tekstværdi virker stadig) ---------- */
+function fvals(v){ return Array.isArray(v) ? v.filter(Boolean) : (v ? [String(v)] : []); }
+function getSelValues(sel){ return [...sel.options].filter(o => o.selected && o.value).map(o => o.value); }
+function setSelValues(sel, vals){ const set = new Set(fvals(vals)); [...sel.options].forEach(o => { o.selected = !!o.value && set.has(o.value); }); mpUpdate(sel); }
+const FILTER_KIND_WORD = {filterCategory:['kategori','kategorier'], filterPerson:['person','personer'], filterAccount:['konto','konti'], filterMonth:['måned','måneder'], filterYear:['år','år'], filterReviewed:['valg','valg']};
+// Erstatter en <select> med en knap + liste med flueben. Selve <select> bevares skjult som datakilde.
+function enhanceMultiSelect(sel){
+  if(!sel || sel.dataset.mp) return;
+  sel.dataset.mp = '1'; sel.multiple = true; sel.style.display = 'none';
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'mp-btn'; btn.setAttribute('aria-haspopup', 'listbox');
+  sel.after(btn); sel._mpBtn = btn;
+  btn.addEventListener('click', e => { e.stopPropagation(); openMultiPanel(sel); });
+  mpUpdate(sel);
+}
+function mpUpdate(sel){
+  const btn = sel && sel._mpBtn; if(!btn) return;
+  const chosen = [...sel.options].filter(o => o.selected && o.value);
+  const allText = (sel.querySelector('option[value=""]') || {}).textContent || 'Alle';
+  const kind = FILTER_KIND_WORD[sel.id.split('-')[0]] || ['valgt', 'valgt'];
+  const text = !chosen.length ? allText : chosen.length <= 2 ? chosen.map(o => o.textContent.replace(/\s*\(\d+\)$/, '')).join(', ') : `${chosen.length} ${kind[1]}`;
+  btn.innerHTML = `<span class="mp-text">${escAttr(text)}</span>${chosen.length ? `<span class="mp-count">${chosen.length}</span>` : ''}<span class="mp-caret">▾</span>`;
+  btn.classList.toggle('active', chosen.length > 0);
+}
+let mpOpen = null;
+function closeMultiPanel(){ if(mpOpen){ mpOpen.panel.remove(); mpOpen = null; } }
+function openMultiPanel(sel){
+  if(mpOpen && mpOpen.sel === sel){ closeMultiPanel(); return; }
+  closeMultiPanel();
+  const opts = [...sel.options].filter(o => o.value);
+  const panel = document.createElement('div'); panel.className = 'mp-panel';
+  panel.innerHTML = `${opts.length > 8 ? '<input type="text" class="mp-search" placeholder="Søg…">' : ''}
+    <div class="mp-list">${opts.map(o => `<label class="mp-opt"><input type="checkbox" value="${escAttr(o.value)}" ${o.selected ? 'checked' : ''}><span>${escAttr(o.textContent)}</span></label>`).join('')}</div>
+    <div class="mp-foot"><button type="button" class="secondary mp-clear">Ryd</button><button type="button" class="mp-done">Færdig</button></div>`;
+  document.body.appendChild(panel);
+  const r = sel._mpBtn.getBoundingClientRect();
+  const w = Math.min(300, window.innerWidth - 16);
+  panel.style.width = w + 'px';
+  panel.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+  const below = window.innerHeight - r.bottom;
+  if(below < 260 && r.top > below){ panel.style.bottom = (window.innerHeight - r.top + 4) + 'px'; panel.style.maxHeight = Math.min(380, r.top - 16) + 'px'; }
+  else { panel.style.top = (r.bottom + 4) + 'px'; panel.style.maxHeight = Math.min(380, below - 16) + 'px'; }
+  mpOpen = {sel, panel};
+  const apply = () => {
+    const vals = [...panel.querySelectorAll('.mp-list input:checked')].map(i => i.value);
+    [...sel.options].forEach(o => { o.selected = !!o.value && vals.includes(o.value); });
+    mpUpdate(sel);
+    sel.dispatchEvent(new Event('change'));
+  };
+  panel.addEventListener('click', e => e.stopPropagation());
+  panel.querySelector('.mp-list').addEventListener('change', apply);
+  panel.querySelector('.mp-clear').addEventListener('click', () => { panel.querySelectorAll('.mp-list input').forEach(i => i.checked = false); apply(); });
+  panel.querySelector('.mp-done').addEventListener('click', closeMultiPanel);
+  const search = panel.querySelector('.mp-search');
+  if(search){ search.addEventListener('input', () => { const q = search.value.toLowerCase(); panel.querySelectorAll('.mp-opt').forEach(l => { l.style.display = l.textContent.toLowerCase().includes(q) ? '' : 'none'; }); }); }
+}
+document.addEventListener('click', closeMultiPanel);
+window.addEventListener('resize', closeMultiPanel);
+document.addEventListener('scroll', e => { if(mpOpen && !mpOpen.panel.contains(e.target)) closeMultiPanel(); }, true);
+
 function getFilterState(prefix){
   if(!filterState[prefix]) filterState[prefix] = {search:'', category:'', person:'', month:'', year:'', account:'', reviewed:''};
   return filterState[prefix];
@@ -2517,7 +2590,7 @@ function populateCategoryFilter(prefix){
   if(!sel) return;
   const cur = sel.value;
   sel.innerHTML = '<option value="">Alle kategorier</option>' + categories.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
-  sel.value = cur;
+  setSelValues(sel, getFilterState(prefix).category);
 }
 function populateMonthFilter(prefix, txList){
   const sel = document.getElementById('filterMonth-'+prefix);
@@ -2526,7 +2599,7 @@ function populateMonthFilter(prefix, txList){
   const monthNames = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
   const keys = [...new Set(txList.map(t => monthKey(t.date)))].sort().reverse();
   sel.innerHTML = '<option value="">Alle måneder</option>' + keys.map(k => { const [y,m] = k.split('-'); return `<option value="${k}">${monthNames[+m-1]} ${y}</option>`; }).join('');
-  sel.value = cur;
+  setSelValues(sel, getFilterState(prefix).month);
 }
 function populateYearFilter(prefix, txList){
   const sel = document.getElementById('filterYear-'+prefix);
@@ -2535,14 +2608,14 @@ function populateYearFilter(prefix, txList){
   years.add(new Date().getFullYear()); // indeværende år skal altid kunne vælges, også før der findes posteringer for det
   const sortedYears = [...years].sort((a,b) => b-a);
   sel.innerHTML = '<option value="">Alle år</option>' + sortedYears.map(y => `<option value="${y}">${y}</option>`).join('');
-  sel.value = getFilterState(prefix).year; // filterState er sandheden, ikke selectens tidligere DOM-værdi
+  setSelValues(sel, getFilterState(prefix).year); // filterState er sandheden, ikke selectens tidligere DOM-værdi
 }
 function populatePersonFilter(prefix){
   const sel = document.getElementById('filterPerson-'+prefix);
   if(!sel) return;
   const cur = sel.value;
   sel.innerHTML = '<option value="">Alle personer</option>' + PEOPLE.map(p => `<option value="${p}">${p}</option>`).join('');
-  sel.value = cur;
+  setSelValues(sel, getFilterState(prefix).person);
 }
 function populateAccountFilter(prefix, txList){
   const sel = document.getElementById('filterAccount-'+prefix);
@@ -2550,7 +2623,7 @@ function populateAccountFilter(prefix, txList){
   const cur = sel.value;
   const accts = [...new Set(txList.map(t => t.account).filter(Boolean))].sort();
   sel.innerHTML = '<option value="">Alle konti</option>' + accts.map(a => `<option value="${escAttr(a)}">${accountDisplayLabel(a)}</option>`).join('');
-  sel.value = cur;
+  setSelValues(sel, getFilterState(prefix).account);
 }
 function debounce(fn, wait){
   let timer;
@@ -2560,7 +2633,7 @@ const debouncedApplyTableFilters = {};
 // Faner hvor "år"-filteret som udgangspunkt skal stå på indeværende år (i stedet for "Alle år"), indtil brugeren selv ændrer det i sessionen.
 function wireFilterControls(prefix, defaultCurrentYear){
   if(defaultCurrentYear && !filterState[prefix]){
-    getFilterState(prefix).year = String(new Date().getFullYear());
+    getFilterState(prefix).year = [String(new Date().getFullYear())];
   }
   const search = document.getElementById('search-'+prefix);
   const cat = document.getElementById('filterCategory-'+prefix);
@@ -2570,20 +2643,21 @@ function wireFilterControls(prefix, defaultCurrentYear){
   const account = document.getElementById('filterAccount-'+prefix);
   const reviewed = document.getElementById('filterReviewed-'+prefix);
   if(!debouncedApplyTableFilters[prefix]) debouncedApplyTableFilters[prefix] = debounce(() => applyTableFilters(prefix), 180);
+  [cat, per, month, year, account, reviewed].forEach(enhanceMultiSelect);
   if(search) search.addEventListener('input', () => { getFilterState(prefix).search = search.value; resetTableShowAll(prefix); debouncedApplyTableFilters[prefix](); });
-  if(cat) cat.addEventListener('change', () => { getFilterState(prefix).category = cat.value; resetTableShowAll(prefix); applyTableFilters(prefix); });
-  if(per) per.addEventListener('change', () => { getFilterState(prefix).person = per.value; resetTableShowAll(prefix); applyTableFilters(prefix); });
-  if(month) month.addEventListener('change', () => { getFilterState(prefix).month = month.value; resetTableShowAll(prefix); applyTableFilters(prefix); });
+  if(cat) cat.addEventListener('change', () => { getFilterState(prefix).category = getSelValues(cat); resetTableShowAll(prefix); applyTableFilters(prefix); });
+  if(per) per.addEventListener('change', () => { getFilterState(prefix).person = getSelValues(per); resetTableShowAll(prefix); applyTableFilters(prefix); });
+  if(month) month.addEventListener('change', () => { getFilterState(prefix).month = getSelValues(month); resetTableShowAll(prefix); applyTableFilters(prefix); });
   if(year) year.addEventListener('change', () => {
-    getFilterState(prefix).year = year.value;
+    getFilterState(prefix).year = getSelValues(year);
     resetTableShowAll(prefix);
     // Året styrer også KPI'er/grafer (ikke kun listen), så genkør hele dashboardet med den uafkortede liste, der allerede ligger i cachen.
     const cache = dashboardCache[prefix];
     if(cache) renderDashboard(prefix, cache.txList, cache.amountFn, cache.person);
     else applyTableFilters(prefix);
   });
-  if(account) account.addEventListener('change', () => { getFilterState(prefix).account = account.value; resetTableShowAll(prefix); applyTableFilters(prefix); });
-  if(reviewed) reviewed.addEventListener('change', () => { getFilterState(prefix).reviewed = reviewed.value; resetTableShowAll(prefix); applyTableFilters(prefix); });
+  if(account) account.addEventListener('change', () => { getFilterState(prefix).account = getSelValues(account); resetTableShowAll(prefix); applyTableFilters(prefix); });
+  if(reviewed) reviewed.addEventListener('change', () => { getFilterState(prefix).reviewed = getSelValues(reviewed); resetTableShowAll(prefix); applyTableFilters(prefix); });
 }
 
 /* ---------- Gemte filter-kombinationer: husk en navngivet kombination af filtre pr. tabel, og hent den frem igen med ét klik ---------- */
@@ -2594,7 +2668,8 @@ function applyFilterPreset(prefix, filters){
   FILTER_KEYS.forEach(k => { st[k] = filters[k] || ''; });
   FILTER_KEYS.forEach(k => {
     const el = document.getElementById(FILTER_EL_PREFIX[k]+prefix);
-    if(el) el.value = st[k];
+    if(!el) return;
+    if(el.tagName === 'SELECT') setSelValues(el, st[k]); else el.value = st[k];
   });
   resetTableShowAll(prefix);
   // Året styrer også KPI'er/grafer, så genkør hele dashboardet, ligesom når man selv skifter år i dropdownen.
@@ -2629,7 +2704,7 @@ function wireFilterPresetControls(prefix){
   if(saveBtn) saveBtn.addEventListener('click', () => {
     const name = prompt('Navn på det gemte filter (fx "Ikke-godkendte i år"):', '');
     if(name === null || !name.trim()) return;
-    filterPresets.push({ id:'preset'+Date.now()+Math.random().toString(36).slice(2,7), prefix, name: name.trim(), filters: {...getFilterState(prefix)} });
+    filterPresets.push({ id:'preset'+Date.now()+Math.random().toString(36).slice(2,7), prefix, name: name.trim(), filters: JSON.parse(JSON.stringify(getFilterState(prefix))) });
     populateFilterPresetSelect(prefix);
     scheduleAutosave();
   });
@@ -2683,14 +2758,17 @@ function applyTableFilters(prefix){
       return cache.person ? matchesAmount(cache.amountFn(t)) : false;
     });
   }
-  if(st.category) list = list.filter(t => t.category === st.category);
-  if(st.person) list = list.filter(t => t.assignments.some(a => a.person === st.person));
-  if(st.month) list = list.filter(t => monthKey(t.date) === st.month);
-  if(st.year) list = list.filter(t => String(t.date.getFullYear()) === st.year);
-  if(st.account) list = list.filter(t => t.account === st.account);
-  if(st.reviewed === 'yes') list = list.filter(t => !!t.reviewed);
-  else if(st.reviewed === 'no') list = list.filter(t => !t.reviewed);
-  else if(st.reviewed === 'suspect'){ const sus = suspectTransfers(); list = list.filter(t => sus.has(t.id)); }
+  // Flere valg i samme filter = "en af dem" (ELLER); forskellige filtre = "og"
+  const cats = fvals(st.category), pers = fvals(st.person), months = fvals(st.month), years = fvals(st.year), accts = fvals(st.account), revs = fvals(st.reviewed);
+  if(cats.length) list = list.filter(t => cats.includes(t.category));
+  if(pers.length) list = list.filter(t => t.assignments.some(a => pers.includes(a.person)));
+  if(months.length) list = list.filter(t => months.includes(monthKey(t.date)));
+  if(years.length) list = list.filter(t => years.includes(String(t.date.getFullYear())));
+  if(accts.length) list = list.filter(t => accts.includes(t.account));
+  if(revs.length){
+    const sus = revs.includes('suspect') ? suspectTransfers() : null;
+    list = list.filter(t => (revs.includes('yes') && t.reviewed) || (revs.includes('no') && !t.reviewed) || (sus && sus.has(t.id)));
+  }
   const sort = getSortState(prefix);
   renderDashboardFigures(prefix, list, cache.amountFn, cache.person);
   list = list.slice().sort((a,b) => compareBy(a, b, sort.col, cache.person, cache.amountFn) * (sort.dir === 'asc' ? 1 : -1));
@@ -3158,8 +3236,8 @@ function refreshReviewProgress(prefix){
   const cache = dashboardCache[prefix];
   const fillEl = document.getElementById('reviewProgressFill-'+prefix);
   if(!cache || !fillEl) return;
-  const yearFilter = getFilterState(prefix).year;
-  const scopedList = yearFilter ? cache.txList.filter(t => String(t.date.getFullYear()) === yearFilter) : cache.txList;
+  const yearFilter = fvals(getFilterState(prefix).year);
+  const scopedList = yearFilter.length ? cache.txList.filter(t => yearFilter.includes(String(t.date.getFullYear()))) : cache.txList;
   const reviewedCount = scopedList.filter(t => t.reviewed).length;
   const reviewTotal = scopedList.length;
   const reviewPct = reviewTotal ? Math.round(reviewedCount/reviewTotal*100) : 0;
@@ -3168,8 +3246,8 @@ function refreshReviewProgress(prefix){
 }
 function renderDashboard(prefix, txList, amountFn, person){
   // KPI'er og grafer følger det valgte år (hvis et er valgt) — ikke kun selve listen — så toppen af siden og posteringerne nedenunder altid stemmer overens.
-  const yearFilter = getFilterState(prefix).year;
-  const scopedList = yearFilter ? txList.filter(t => String(t.date.getFullYear()) === yearFilter) : txList;
+  const yearFilter = fvals(getFilterState(prefix).year);
+  const scopedList = yearFilter.length ? txList.filter(t => yearFilter.includes(String(t.date.getFullYear()))) : txList;
   const totalsList = scopedList.filter(t => !isExcludedCategory(t.category));
 
   // Godkendt-fremdrift: hvor mange af de posteringer der er i scope (alle kategorier, også "ude af total") er markeret godkendt
@@ -3228,11 +3306,12 @@ function renderDashboardFigures(prefix, filtered, amountFn, person){
   const st = getFilterState(prefix);
   const parts = [];
   if(st.search) parts.push('"' + st.search.trim() + '"');
-  if(st.category) parts.push(st.category);
-  if(st.person) parts.push(st.person);
-  if(st.month){ const [y, m] = st.month.split('-'); parts.push(MONTH_NAMES_FULL[+m-1].toLowerCase() + ' ' + y); }
-  if(st.account) parts.push(accountDisplayLabel(st.account));
-  if(st.reviewed) parts.push(st.reviewed === 'yes' ? 'godkendt' : st.reviewed === 'no' ? 'ikke godkendt' : 'mulige interne overførsler');
+  const many = (arr, one, word) => arr.length > 2 ? arr.length + ' ' + word : arr.map(one).join(' + ');
+  if(fvals(st.category).length) parts.push(many(fvals(st.category), x => x, 'kategorier'));
+  if(fvals(st.person).length) parts.push(many(fvals(st.person), x => x, 'personer'));
+  if(fvals(st.month).length) parts.push(many(fvals(st.month), k => { const [y, m] = k.split('-'); return MONTH_NAMES_FULL[+m-1].toLowerCase() + ' ' + y; }, 'måneder'));
+  if(fvals(st.account).length) parts.push(many(fvals(st.account), accountDisplayLabel, 'konti'));
+  if(fvals(st.reviewed).length) parts.push(fvals(st.reviewed).map(r => r === 'yes' ? 'godkendt' : r === 'no' ? 'ikke godkendt' : 'mulige interne overførsler').join(' + '));
   ['categoryChart-', 'monthChart-'].forEach(id => {
     const card = document.getElementById(id + prefix)?.closest('.chart-card'); if(!card) return;
     let note = card.querySelector('.chart-filter-note');
