@@ -314,6 +314,10 @@
   .modal-overlay{position:fixed;inset:0;background:rgba(20,18,15,.5);display:none;align-items:center;justify-content:center;padding:1rem;z-index:50;}
   .modal-overlay.show{display:flex;}
   .shift-note{font-size:.7rem;font-weight:600;color:var(--positive);white-space:nowrap;}
+  .compare-pick{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:-.4rem 0 .8rem;font-size:.85rem;color:var(--muted);}
+  .compare-pick select{padding:.4rem .6rem;border:1px solid var(--line);border-radius:9px;background:var(--bg-alt);color:var(--ink);font-family:'Inter',sans-serif;font-size:.85rem;}
+  .compare-prev{color:var(--muted);font-size:.8em;}
+  .compare-total{background:var(--line);color:var(--ink);font-weight:700;}
   .chart-filter-note{font-size:.74rem;color:var(--accent);font-weight:600;margin:-.2rem 0 .4rem;}
   .suspect-row{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin-top:.3rem;}
   .suspect-badge{font-size:.72rem;font-weight:600;color:#9A6A00;background:#F6E7C1;border-radius:6px;padding:.12rem .4rem;}
@@ -571,6 +575,7 @@
         <div>
           <span class="eyebrow">Udvikling</span>
           <h2>Måned-til-måned: <span id="compareMonthLabel"></span></h2>
+          <div class="compare-pick"><label for="compareMonthSel">Sammenlign</label><select id="compareMonthSel"></select><span id="comparePrevLabel" class="compare-prev-label"></span></div>
           <div class="rules-card" id="monthCompareList"></div>
         </div>
         <div>
@@ -1607,14 +1612,27 @@ function renderBudgetHistory(){
 }
 
 /* ---------- Måned-til-måned ---------- */
+let compareMonthChoice = ''; // valgt måned i "Måned-til-måned" ('' = seneste måned med udgifter)
 function renderMonthComparison(){
   const container = document.getElementById('monthCompareList');
   if(!container) return;
-  const today = new Date();
-  const prevDate = new Date(today.getFullYear(), today.getMonth()-1, 1);
-  const thisKey = monthKey(today), prevKey = monthKey(prevDate);
   const monthNames = ['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
-  setText('compareMonthLabel', monthNames[today.getMonth()]+' vs. '+monthNames[prevDate.getMonth()]);
+  const label = k => { const [y, m] = k.split('-'); return monthNames[+m-1] + ' ' + y; };
+  // Måneder der har udgifter (indtil i dag) — så en næsten tom ny måned ikke sammenlignes, før den er indlæst
+  const nowKey = monthKey(new Date());
+  const expenseMonths = [...new Set(transactions.filter(t => !isExcludedCategory(t.category) && t.amount < 0).map(t => monthKey(bdate(t))))]
+    .filter(k => k <= nowKey).sort().reverse();
+  const sel = document.getElementById('compareMonthSel');
+  if(!expenseMonths.length){ setText('compareMonthLabel', ''); if(sel) sel.innerHTML = ''; container.innerHTML = '<p class="lede" style="margin:0;">Ikke nok data endnu til en sammenligning.</p>'; return; }
+  const thisKey = expenseMonths.includes(compareMonthChoice) ? compareMonthChoice : expenseMonths[0];
+  const [ty, tm] = thisKey.split('-').map(Number);
+  const prevKey = monthKey(new Date(ty, tm - 2, 1));
+  if(sel){
+    sel.innerHTML = expenseMonths.map(k => `<option value="${k}"${k === thisKey ? ' selected' : ''}>${label(k)}</option>`).join('');
+    if(!sel.dataset.wired){ sel.dataset.wired = '1'; sel.addEventListener('change', () => { compareMonthChoice = sel.value; renderMonthComparison(); }); }
+  }
+  setText('comparePrevLabel', 'med ' + label(prevKey));
+  setText('compareMonthLabel', monthNames[tm-1] + ' vs. ' + monthNames[(tm + 10) % 12]);
   const netThis = {}, netPrev = {};
   transactions.forEach(t => {
     if(isExcludedCategory(t.category)) return;
@@ -1627,23 +1645,19 @@ function renderMonthComparison(){
   Object.entries(netPrev).forEach(([cat, net]) => { if(net < 0) sumsPrev[cat] = Math.abs(net); });
   const cats = [...new Set([...Object.keys(sumsThis), ...Object.keys(sumsPrev)])];
   if(!cats.length){ container.innerHTML = '<p class="lede" style="margin:0;">Ikke nok data endnu til en sammenligning.</p>'; return; }
-  container.innerHTML = cats.sort((a,b) => (sumsThis[b]||0)-(sumsThis[a]||0)).map(cat => {
-    const cur = sumsThis[cat]||0, prev = sumsPrev[cat]||0;
-    let changeStr, changeClass;
-    if(prev===0 && cur===0){ changeStr='–'; changeClass=''; }
-    else if(prev===0){ changeStr='ny'; changeClass='amt-neg'; }
-    else{
-      const pct = Math.round((cur-prev)/prev*100);
-      changeStr = (pct>=0?'+':'')+pct+'%';
-      changeClass = pct>0 ? 'amt-neg' : (pct<0 ? 'amt-pos' : '');
-    }
-    const color = (categories.find(c=>c.name===cat)||{}).color || '#A6A196';
-    return `<div class="compare-row">
-      <span class="tag" style="background:${color}26;color:${color}">${cat}</span>
-      <span>${fmt(cur)}</span>
-      <span class="${changeClass}">${changeStr}</span>
-    </div>`;
-  }).join('');
+  const totThis = Object.values(sumsThis).reduce((a, b) => a + b, 0), totPrev = Object.values(sumsPrev).reduce((a, b) => a + b, 0);
+  const change = (cur, prev) => {
+    if(prev === 0 && cur === 0) return ['–', ''];
+    if(prev === 0) return ['ny', 'amt-neg'];
+    const pct = Math.round((cur - prev) / prev * 100);
+    return [(pct >= 0 ? '+' : '') + pct + '%', pct > 0 ? 'amt-neg' : (pct < 0 ? 'amt-pos' : '')];
+  };
+  const row = (tagHtml, cur, prev) => { const [cs, cc] = change(cur, prev); return `<div class="compare-row">${tagHtml}<span><span class="compare-prev">${fmt(prev)} →</span> ${fmt(cur)}</span><span class="${cc}">${cs}</span></div>`; };
+  container.innerHTML = row('<span class="tag compare-total">I alt</span>', totThis, totPrev)
+    + cats.sort((a,b) => (sumsThis[b]||0)-(sumsThis[a]||0)).map(cat => {
+      const color = (categories.find(c=>c.name===cat)||{}).color || '#A6A196';
+      return row(`<span class="tag" style="background:${color}26;color:${color}">${cat}</span>`, sumsThis[cat]||0, sumsPrev[cat]||0);
+    }).join('');
 }
 
 /* ---------- Faste udgifter ---------- */
