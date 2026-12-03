@@ -300,6 +300,7 @@
   /* ---- Modal ---- */
   .modal-overlay{position:fixed;inset:0;background:rgba(20,18,15,.5);display:none;align-items:center;justify-content:center;padding:1rem;z-index:50;}
   .modal-overlay.show{display:flex;}
+  .chart-filter-note{font-size:.74rem;color:var(--accent);font-weight:600;margin:-.2rem 0 .4rem;}
   .suspect-row{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin-top:.3rem;}
   .suspect-badge{font-size:.72rem;font-weight:600;color:#9A6A00;background:#F6E7C1;border-radius:6px;padding:.12rem .4rem;}
   :root[data-theme="dark"] .suspect-badge{color:#F2C766;background:#4A3E22;}
@@ -1715,7 +1716,7 @@ function renderYearOverview(){
   }
 
   // Måned for måned
-  renderMonthBar('aarsoversigt', computeGrossByMonth(yearTotalsTx));
+  renderMonthBar('aarsoversigt', yearTotalsTx, t => t.amount);
   const monthBody = document.getElementById('yoMonthBody');
   const monthlyNet = []; // alle 12 måneder (også tomme, som 0) — bruges til den kumulerede saldo-graf herunder
   const rows = [];
@@ -2691,6 +2692,7 @@ function applyTableFilters(prefix){
   else if(st.reviewed === 'no') list = list.filter(t => !t.reviewed);
   else if(st.reviewed === 'suspect'){ const sus = suspectTransfers(); list = list.filter(t => sus.has(t.id)); }
   const sort = getSortState(prefix);
+  renderDashboardFigures(prefix, list, cache.amountFn, cache.person);
   list = list.slice().sort((a,b) => compareBy(a, b, sort.col, cache.person, cache.amountFn) * (sort.dir === 'asc' ? 1 : -1));
   renderTable(prefix, list, cache.person, cache.amountFn);
 }
@@ -2944,27 +2946,49 @@ function renderDoughnut(prefix, sums){
   }).join('');
 }
 
-function renderMonthBar(prefix, byMonth){
+// Måneds-søjler: indtægter (grøn) ved siden af udgifter stablet pr. kategori i kategoriens egen farve
+function renderMonthBar(prefix, txList, amountFn){
+  amountFn = amountFn || (t => t.amount);
   const canvas = document.getElementById('monthChart-'+prefix);
   if(!canvas || typeof Chart === 'undefined') return;
   const key = 'month-'+prefix;
   if(charts[key]) charts[key].destroy();
-  const keys = Object.keys(byMonth).sort();
+  const months = {}, catTotal = {};
+  txList.forEach(t => {
+    const amt = amountFn(t); if(!amt) return;
+    const mk = monthKey(t.date);
+    if(!months[mk]) months[mk] = {income: 0, byCat: {}};
+    if(amt > 0) months[mk].income += amt;
+    else { months[mk].byCat[t.category] = (months[mk].byCat[t.category] || 0) - amt; catTotal[t.category] = (catTotal[t.category] || 0) - amt; }
+  });
+  const keys = Object.keys(months).sort();
   const monthNames = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
   const labels = keys.map(k => { const [y,m] = k.split('-'); return monthNames[+m-1]+' '+y; });
   const legend = document.getElementById('monthLegend-'+prefix);
-  if(!keys.length){ if(legend) legend.innerHTML = '<span>Ingen posteringer at vise endnu.</span>'; return; }
+  if(!keys.length){ if(legend) legend.innerHTML = '<span>Ingen posteringer at vise.</span>'; return; }
   const incomeColor = isDark ? '#8FAF7C' : '#6A8759';
-  const expenseColor = isDark ? '#E08A6B' : '#D97757';
+  const catColor = c => (categories.find(x => x.name === c) || {}).color || '#A6A196';
+  const cats = Object.keys(catTotal).sort((a, b) => catTotal[b] - catTotal[a]); // største nederst i stakken
+  const hasIncome = keys.some(k => months[k].income > 0);
+  const datasets = cats.map(c => ({ label: c, data: keys.map(k => months[k].byCat[c] || 0), backgroundColor: catColor(c), stack: 'udgifter', borderRadius: 2 }));
+  // Indtægter som omridset søjle, så den ikke forveksles med grønne udgiftskategorier (fx Dagligvarer)
+  if(hasIncome) datasets.unshift({ label: 'Indtægter', data: keys.map(k => months[k].income), backgroundColor: incomeColor + '22', borderColor: incomeColor, borderWidth: 2, stack: 'indtaegter', borderRadius: 4 });
+  const monthExpense = keys.map(k => Object.values(months[k].byCat).reduce((a, b) => a + b, 0));
   charts[key] = new Chart(canvas, {
-    type:'bar',
-    data:{ labels, datasets:[
-      { label:'Indtægter', data: keys.map(k=>byMonth[k].income), backgroundColor:incomeColor, borderRadius:4 },
-      { label:'Udgifter', data: keys.map(k=>byMonth[k].expense), backgroundColor:expenseColor, borderRadius:4 }
-    ]},
-    options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{ ticks:{ callback:v=>fmt(v) } } }, plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw)}} } }
+    type: 'bar',
+    data: { labels, datasets },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { x: { stacked: true }, y: { stacked: true, ticks: { callback: v => fmt(v) } } },
+      plugins: { legend: { display: false }, tooltip: { filter: c => c.raw > 0, callbacks: {
+        label: c => c.dataset.label + ': ' + fmt(c.raw),
+        footer: items => items.length && items[0].dataset.stack === 'udgifter' ? 'Udgifter i alt: ' + fmt(monthExpense[items[0].dataIndex]) : '' } } } }
   });
-  if(legend) legend.innerHTML = `<span><span class="dot" style="background:${incomeColor}"></span>Indtægter</span><span><span class="dot" style="background:${expenseColor}"></span>Udgifter</span>`;
+  if(legend){
+    const shown = cats.slice(0, 8);
+    legend.innerHTML = (hasIncome ? `<span><span class="dot" style="background:${incomeColor}22;box-shadow:inset 0 0 0 2px ${incomeColor}"></span>Indtægter</span>` : '')
+      + shown.map(c => `<span><span class="dot" style="background:${catColor(c)}"></span>${c}</span>`).join('')
+      + (cats.length > shown.length ? `<span style="opacity:.7">+ ${cats.length - shown.length} flere</span>` : '');
+  }
 }
 
 const GROUP_BY_MONTH_PREFIXES = ['overblik'];
@@ -3158,6 +3182,17 @@ function renderDashboard(prefix, txList, amountFn, person){
     setText('reviewProgressText-'+prefix, reviewTotal ? reviewedCount + ' af ' + reviewTotal + ' (' + reviewPct + '%)' : 'Ingen posteringer endnu');
   }
 
+  dashboardCache[prefix] = {txList, amountFn, person};
+  populateCategoryFilter(prefix);
+  populateMonthFilter(prefix, txList);
+  populateYearFilter(prefix, txList);
+  populateAccountFilter(prefix, txList);
+  applyTableFilters(prefix); // tegner også KPI'er og grafer ud fra de aktive filtre
+}
+
+// KPI'er og grafer for det filtrerede udvalg (alle filtre: søgning, kategori, person, måned, år, konto, godkendt)
+function renderDashboardFigures(prefix, filtered, amountFn, person){
+  const totalsList = filtered.filter(t => !isExcludedCategory(t.category));
   const {income, expense} = computeGrossTotals(totalsList, amountFn);
   setText('kpiExpense-'+prefix, fmt(expense));
   setText('kpiExpenseSub-'+prefix, totalsList.length ? totalsList.filter(t=>amountFn(t)<0).length + ' posteringer' : '–');
@@ -3187,15 +3222,24 @@ function renderDashboard(prefix, txList, amountFn, person){
   const sums = computeCategoryNetExpense(totalsList, amountFn);
   renderDoughnut(prefix, sums);
 
-  const byMonth = computeGrossByMonth(totalsList, amountFn);
-  renderMonthBar(prefix, byMonth);
+  renderMonthBar(prefix, totalsList, amountFn);
 
-  dashboardCache[prefix] = {txList, amountFn, person};
-  populateCategoryFilter(prefix);
-  populateMonthFilter(prefix, txList);
-  populateYearFilter(prefix, txList);
-  populateAccountFilter(prefix, txList);
-  applyTableFilters(prefix);
+  // Vis ved graferne når de er filtreret (ud over år)
+  const st = getFilterState(prefix);
+  const parts = [];
+  if(st.search) parts.push('"' + st.search.trim() + '"');
+  if(st.category) parts.push(st.category);
+  if(st.person) parts.push(st.person);
+  if(st.month){ const [y, m] = st.month.split('-'); parts.push(MONTH_NAMES_FULL[+m-1].toLowerCase() + ' ' + y); }
+  if(st.account) parts.push(accountDisplayLabel(st.account));
+  if(st.reviewed) parts.push(st.reviewed === 'yes' ? 'godkendt' : st.reviewed === 'no' ? 'ikke godkendt' : 'mulige interne overførsler');
+  ['categoryChart-', 'monthChart-'].forEach(id => {
+    const card = document.getElementById(id + prefix)?.closest('.chart-card'); if(!card) return;
+    let note = card.querySelector('.chart-filter-note');
+    if(!note){ note = document.createElement('div'); note.className = 'chart-filter-note'; card.querySelector('.chart-title')?.after(note); }
+    note.textContent = parts.length ? 'Filtreret: ' + parts.join(' · ') : '';
+    note.style.display = parts.length ? '' : 'none';
+  });
 }
 
 /* ---------- Mønster-genkendelse: forslag til faste udgifter ---------- */
