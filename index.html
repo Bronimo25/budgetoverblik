@@ -1563,7 +1563,7 @@ function renderMonthComparison(){
 function renderFasteUdgifter(){
   const yearSel = document.getElementById('fuYear');
   if(!yearSel) return;
-  const fixedTx = transactions.filter(t => t.fixed);
+  const fixedTx = transactions.filter(t => t.fixed && !isExcludedCategory(t.category)); // interne overførsler er ikke faste udgifter
   const nowY = new Date().getFullYear();
   const years = new Set(fixedTx.map(t => t.date.getFullYear()));
   for(let y = nowY; y >= nowY-5; y--) years.add(y);
