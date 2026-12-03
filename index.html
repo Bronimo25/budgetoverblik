@@ -300,6 +300,11 @@
   /* ---- Modal ---- */
   .modal-overlay{position:fixed;inset:0;background:rgba(20,18,15,.5);display:none;align-items:center;justify-content:center;padding:1rem;z-index:50;}
   .modal-overlay.show{display:flex;}
+  .suspect-row{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin-top:.3rem;}
+  .suspect-badge{font-size:.72rem;font-weight:600;color:#9A6A00;background:#F6E7C1;border-radius:6px;padding:.12rem .4rem;}
+  :root[data-theme="dark"] .suspect-badge{color:#F2C766;background:#4A3E22;}
+  .suspect-btn{font-size:.72rem;padding:.18rem .5rem;border-radius:7px;}
+  .suspect-btn.not-internal{background:transparent;color:var(--ink);border-color:var(--line);}
   /* ---------- Login (kort-look som Indkøb, Træning og Cyklus) ---------- */
   .auth-screen{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;align-items:center;justify-content:center;padding:1.5rem;overflow-y:auto;}
   .auth-screen.show{display:flex;}
@@ -470,7 +475,7 @@
           <select id="filterAccount-overblik"><option value="">Alle konti</option></select>
           <select id="filterMonth-overblik"><option value="">Alle måneder</option></select>
           <select id="filterYear-overblik"><option value="">Alle år</option></select>
-          <select id="filterReviewed-overblik"><option value="">Alle (godkendt/ikke)</option><option value="yes">Godkendt</option><option value="no">Ikke godkendt</option></select>
+          <select id="filterReviewed-overblik"><option value="">Alle (godkendt/ikke)</option><option value="yes">Godkendt</option><option value="no">Ikke godkendt</option><option value="suspect">⚠ Mulige interne overførsler</option></select>
         </div>
         <div class="select-all-row">
           <label><input type="checkbox" id="selectAllVisible-overblik"> Vælg alle synlige</label>
@@ -621,7 +626,7 @@
         <select id="filterPerson-fu"><option value="">Alle personer</option></select>
         <select id="filterAccount-fu"><option value="">Alle konti</option></select>
         <select id="filterMonth-fu"><option value="">Alle måneder</option></select>
-        <select id="filterReviewed-fu"><option value="">Alle (godkendt/ikke)</option><option value="yes">Godkendt</option><option value="no">Ikke godkendt</option></select>
+        <select id="filterReviewed-fu"><option value="">Alle (godkendt/ikke)</option><option value="yes">Godkendt</option><option value="no">Ikke godkendt</option><option value="suspect">⚠ Mulige interne overførsler</option></select>
       </div>
       <div class="select-all-row">
         <label><input type="checkbox" id="selectAllVisible-fu"> Vælg alle synlige</label>
@@ -1164,6 +1169,58 @@ function ensureTransferCategory(){
     categories.push({name:"Interne overførsler", color:"#B0AA9F", keywords:[], budget:null, excludeFromTotals:true});
   }
 }
+/* ---------- Mulige interne overførsler: samme beløb ud og ind på to af jeres egne konti inden for 2 dage, med (næsten) samme tekst,
+   hvor mindst én side ikke allerede er "ude af total". Ændrer intet — markerer kun, så man selv kan tage stilling. ---------- */
+function normDesc(s){ return String(s || '').toLowerCase().replace(/[^a-zæøå]/g, ''); }
+function editDistance(a, b){
+  if(Math.abs(a.length - b.length) > 3) return 99;
+  const d = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for(let j = 1; j <= b.length; j++) d[0][j] = j;
+  for(let i = 1; i <= a.length; i++) for(let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function similarDesc(a, b){
+  const x = normDesc(a), y = normDesc(b);
+  if(!x || !y) return false;
+  return x === y || (x.length >= 5 && y.startsWith(x)) || (y.length >= 5 && x.startsWith(y)) || editDistance(x, y) <= 2;
+}
+const pairKey = (a, b) => [a, b].sort().join('|');
+let suspectCache = {stamp: null, map: new Map()};
+// Map: posterings-id → id på den anden side af overførslen
+function suspectTransfers(){
+  const stamp = transactions.length + ':' + transactions.reduce((s, t) => s + (isExcludedCategory(t.category) ? 1 : 0), 0) + ':' + ignoredTransferPairs.size;
+  if(suspectCache.stamp === stamp) return suspectCache.map;
+  const map = new Map(), byAbs = new Map();
+  transactions.forEach(t => { if(!t.account || !t.amount) return; const k = Math.abs(t.amount).toFixed(2); if(!byAbs.has(k)) byAbs.set(k, []); byAbs.get(k).push(t); });
+  byAbs.forEach(list => {
+    const outs = list.filter(t => t.amount < 0), ins = list.filter(t => t.amount > 0);
+    outs.forEach(o => ins.forEach(i => {
+      if(o.account === i.account) return;
+      if(Math.abs(o.date - i.date) > 2 * 86400000) return;
+      if(isExcludedCategory(o.category) && isExcludedCategory(i.category)) return;
+      if(ignoredTransferPairs.has(pairKey(o.id, i.id))) return;
+      if(!similarDesc(o.desc, i.desc)) return;
+      if(!map.has(o.id)) map.set(o.id, i.id);
+      if(!map.has(i.id)) map.set(i.id, o.id);
+    }));
+  });
+  suspectCache = {stamp, map};
+  return map;
+}
+function suspectMarkHTML(t){
+  const other = suspectTransfers().get(t.id);
+  if(!other) return '';
+  const o = transactions.find(x => x.id === other);
+  const where = o ? accountDisplayLabel(o.account) : '';
+  return `<div class="suspect-row"><span class="suspect-badge" title="Samme beløb ${t.amount < 0 ? 'ind på' : 'ud fra'} ${escAttr(where)} ${o ? o.date.toLocaleDateString('da-DK') : ''} — ligner en overførsel mellem jeres egne konti">⚠ Mulig intern overførsel${where ? ' · ' + where : ''}</span>
+    <button type="button" class="suspect-btn make-internal" data-id="${t.id}">Gør intern</button><button type="button" class="suspect-btn not-internal" data-id="${t.id}">Ikke intern</button></div>`;
+}
+function updateSuspectOptionLabels(){
+  const n = suspectTransfers().size;
+  document.querySelectorAll('select[id^="filterReviewed-"] option[value="suspect"]').forEach(o => { o.textContent = `⚠ Mulige interne overførsler (${n})`; });
+}
+
 function isExcludedCategory(catName){
   const c = categories.find(c => c.name === catName);
   return !!(c && c.excludeFromTotals);
@@ -1232,6 +1289,7 @@ let settings = {
 };
 let ignoredFixedCandidates = new Set(); // normaliserede tekster brugeren har afvist som "fast udgift"-forslag
 let ignoredDuplicateGroups = new Set(); // dato+beløb-nøgler brugeren har markeret som "ikke en dublet"
+let ignoredTransferPairs = new Set(); // par af posterings-id'er brugeren har markeret som "ikke en intern overførsel"
 let yearBudgets = {}; // { "2027": { lines:[{id,kind,group,name,match,matchCategory,fast,note,months:[12]}] } }
 let loan = { principal: 0, category: '', monthlyRate: 2000, repayments: [], manualSavings: [] }; // { principal: hovedstol, category: hvilken kategori der tæller som opsparing til lånet, monthlyRate: fast månedligt afdrag brugt i "betalt af om"-fremskrivningen, repayments: [{id,date,amount,note}] — det der rent faktisk er givet/overdraget til långiver, manualSavings: [{id,label,amount}] — opsparing fra før appen havde posteringer for det (fx ældre år), tastet ind manuelt }
 let loans = []; // generaliseret flere-lån-version: [{id,name,principal,category,monthlyRate,repayments:[{id,date,amount,note}],manualSavings:[{id,label,amount}]}] — samme form som "loan" ovenfor, bare flere af dem. Den gamle "loan" (Bedste lån) beholdes indtil videre ved siden af.
@@ -2420,7 +2478,7 @@ function personTabHTML(person){
         <select id="filterAccount-${slug}"><option value="">Alle konti</option></select>
         <select id="filterMonth-${slug}"><option value="">Alle måneder</option></select>
         <select id="filterYear-${slug}"><option value="">Alle år</option></select>
-        <select id="filterReviewed-${slug}"><option value="">Alle (godkendt/ikke)</option><option value="yes">Godkendt</option><option value="no">Ikke godkendt</option></select>
+        <select id="filterReviewed-${slug}"><option value="">Alle (godkendt/ikke)</option><option value="yes">Godkendt</option><option value="no">Ikke godkendt</option><option value="suspect">⚠ Mulige interne overførsler</option></select>
       </div>
       <div class="select-all-row">
         <label><input type="checkbox" id="selectAllVisible-${slug}"> Vælg alle synlige</label>
@@ -2631,6 +2689,7 @@ function applyTableFilters(prefix){
   if(st.account) list = list.filter(t => t.account === st.account);
   if(st.reviewed === 'yes') list = list.filter(t => !!t.reviewed);
   else if(st.reviewed === 'no') list = list.filter(t => !t.reviewed);
+  else if(st.reviewed === 'suspect'){ const sus = suspectTransfers(); list = list.filter(t => sus.has(t.id)); }
   const sort = getSortState(prefix);
   list = list.slice().sort((a,b) => compareBy(a, b, sort.col, cache.person, cache.amountFn) * (sort.dir === 'asc' ? 1 : -1));
   renderTable(prefix, list, cache.person, cache.amountFn);
@@ -2966,7 +3025,7 @@ function renderTable(prefix, txList, person, amountFn){
     const catColor = (categories.find(c=>c.name===t.category)||{}).color || '#A6A196';
     const catTag = `<span class="tag" style="background:${catColor}26;color:${catColor}">${t.category}</span>`;
     const editBtn = `<button class="icon-btn" onclick="openModal('${t.id}')" title="Rediger">✎</button>`;
-    const fixedMark = t.fixed ? ' <span title="Fast udgift" style="opacity:.55;">📌</span>' : '';
+    const fixedMark = (t.fixed ? ' <span title="Fast udgift" style="opacity:.55;">📌</span>' : '') + suspectMarkHTML(t);
     const accountLabel = accountDisplayLabel(t.account);
     const accountNote = accountLabel ? `<div class="sub" style="margin-top:.1rem;">${accountLabel}</div>` : '';
     const noteVal = t.note || '';
@@ -3265,6 +3324,7 @@ function updateStamp(){
 }
 
 function renderAll(){
+  updateSuspectOptionLabels();
   renderDashboard('overblik', transactions, t => t.amount, null);
   PEOPLE.forEach(p => {
     const list = transactions.filter(t => t.assignments.some(a => a.person === p));
@@ -3503,6 +3563,21 @@ function wireBulkToolbar(prefix){
     if(monthBtn){ toggleMonthGroup(prefix, monthBtn.dataset.month); return; }
     const showAllBtn = e.target.closest('.show-all-rows-btn');
     if(showAllBtn){ tableShowAll[prefix] = true; applyTableFilters(prefix); return; }
+    const sus = e.target.closest('.suspect-btn');
+    if(sus){
+      const t = transactions.find(x => x.id === sus.dataset.id);
+      const otherId = t && suspectTransfers().get(t.id);
+      const o = otherId && transactions.find(x => x.id === otherId);
+      if(!t || !o) return;
+      if(sus.classList.contains('make-internal')){
+        ensureTransferCategory();
+        [t, o].forEach(x => { x.category = 'Interne overførsler'; x.categoryManual = true; });
+      } else {
+        ignoredTransferPairs.add(pairKey(t.id, o.id));
+      }
+      renderAll(); scheduleAutosave();
+      return;
+    }
     const btn = e.target.closest('.person-edit-btn');
     if(btn) openPersonPopup(btn.dataset.id);
   });
@@ -3813,6 +3888,7 @@ function currentExportData(){
     settings: {...settings},
     ignoredFixedCandidates: [...ignoredFixedCandidates],
     ignoredDuplicateGroups: [...ignoredDuplicateGroups],
+    ignoredTransferPairs: [...ignoredTransferPairs],
     yearBudgets: JSON.parse(JSON.stringify(yearBudgets)),
     loan: JSON.parse(JSON.stringify(loan)),
     loans: JSON.parse(JSON.stringify(loans)),
@@ -3838,6 +3914,7 @@ function loadPeopleFromImport(data){
   ignoredFixedCandidates = new Set(Array.isArray(data.ignoredFixedCandidates) ? data.ignoredFixedCandidates : []);
   // Bagudkompatibilitet: ældre filer (version < 5) har ingen ignoredDuplicateGroups-nøgle
   ignoredDuplicateGroups = new Set(Array.isArray(data.ignoredDuplicateGroups) ? data.ignoredDuplicateGroups : []);
+  ignoredTransferPairs = new Set(Array.isArray(data.ignoredTransferPairs) ? data.ignoredTransferPairs : []);
   // Årsbudget (version 6+). Ældre filer: flyt eventuelle kategori-budgetter (Budget/md) over i indeværende års budget
   if(data.yearBudgets && typeof data.yearBudgets === 'object'){ yearBudgets = sanitizeYearBudgets(data.yearBudgets); }
   else { yearBudgets = {}; migrateLegacyCategoryBudgets(); }
