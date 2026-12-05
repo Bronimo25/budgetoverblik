@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Budgetoverblik</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#D97757">
@@ -65,6 +65,7 @@
   }
   *{box-sizing:border-box;}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter', sans-serif;padding:0 0 4rem;transition:background .2s ease, color .2s ease;}
+  html,body{touch-action:manipulation;} /* ingen dobbelttryk-zoom */
   .wrap{max-width:1600px;margin:0 auto;padding:0 1.5rem;}
 
   header{position:relative;overflow:hidden;background:var(--bg);border-bottom:1px solid var(--line);padding:3rem 0 2.25rem;}
@@ -4580,6 +4581,10 @@ document.getElementById('demoBtn').addEventListener('click', () => {
 });
 
 /* ---------- PWA: gør appen installerbar (hjemmeskærm/app-ikon) ---------- */
+// Ingen zoom i appen: Safari ignorerer user-scalable=no, så knib-zoom stoppes her
+['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive: false}));
+document.addEventListener('touchmove', e => { if(e.touches.length > 1) e.preventDefault(); }, {passive: false});
+
 if('serviceWorker' in navigator){
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(err => console.error('Service worker-registrering fejlede:', err));
