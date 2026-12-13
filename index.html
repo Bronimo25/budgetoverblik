@@ -15,7 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="passkey.js"></script>
 <script>
 /*!
  * Chart.js v4.4.1
@@ -4152,7 +4153,7 @@ if(!window.supabase || typeof window.supabase.createClient !== 'function'){
 // Kommer vi fra linket i "glemt adgangskode"-mailen? (læses før supabase-js rydder adresselinjen)
 let recoveryMode = /type=recovery/.test(location.hash + location.search);
 const hashAuthErr = new URLSearchParams(location.hash.slice(1)).get('error_description');
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { experimental: { passkey: true } } });
 
 let budgetRowId = null;
 let autosaveEnabled = true;
@@ -4241,6 +4242,7 @@ document.getElementById('conflictForceSaveBtn').addEventListener('click', () => 
 async function bootAfterAuth(){
   document.getElementById('authOverlay').classList.remove('show');
   document.getElementById('appRoot').style.display = '';
+  if(window.BronimoPasskey) BronimoPasskey.offer(sb);
   const data = await loadFromSupabase();
   if(data && data.transactions && data.categories){
     categories = data.categories.map(c => ({budget:null, ...c}));
@@ -4269,6 +4271,7 @@ document.getElementById('authLoginBtn').addEventListener('click', async () => {
     errEl.textContent = 'Teknisk fejl: ' + (err && err.message ? err.message : err);
   }
 });
+if(window.BronimoPasskey) BronimoPasskey.attachLogin(sb, { after: document.getElementById('authLoginBtn'), msg: t => { const el = document.getElementById('authError'); el.classList.remove('ok'); el.textContent = t; } });
 document.getElementById('authSignupBtn').addEventListener('click', async () => {
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
