@@ -1,7 +1,8 @@
-const CACHE_NAME = 'budgetoverblik-v2';
+const CACHE_NAME = 'budgetoverblik-v3';
 const SHELL_FILES = [
   './',
   './index.html',
+  './passkey.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png'
