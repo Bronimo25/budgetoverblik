@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* Altid https, når siden har et certifikat: Face ID (passkeys) virker kun på sikre sider */if(location.protocol==="http:"&&!/^(localhost|127\.)/.test(location.hostname))fetch("https://"+location.host+"/",{mode:"no-cors",cache:"no-store"}).then(function(){location.replace("https:"+location.href.slice(5))},function(){});</script>
+<script src="bronimo-settings.js" data-default-theme="light"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Budgetoverblik</title>
 <link rel="manifest" href="manifest.json">
@@ -1013,11 +1014,13 @@
       </div>
     </div>
 
+    <h2 style="margin-top:2.5rem;">Grundindstillinger <span style="font-size:.8rem;font-weight:400;color:var(--muted)">· ens i alle familiens apps</span></h2>
+    <div id="baseSettings" style="padding:1rem 1.2rem;margin-top:1rem;max-width:640px;background:var(--bg-alt);border:1px solid var(--line);border-radius:14px"></div>
+
     <h2 style="margin-top:2.5rem;">Gem, eksportér og importér</h2>
     <div class="btn-row" style="justify-content:flex-start;margin-top:1rem;flex-wrap:wrap;align-items:center;gap:.6rem;">
       <button id="saveDirectBtn">💾 Gem til Supabase</button>
       <span id="saveStatus" style="font-size:.82rem;color:var(--muted);">Ikke gemt endnu</span>
-      <button class="secondary" id="logoutBtn">Log ud</button>
     </div>
     <p style="font-size:.8rem;color:var(--muted);margin:.4rem 0 0;">Dine data gemmes automatisk i Supabase et par sekunder efter hver ændring, og er tilgængelige fra alle enheder du logger ind på.</p>
     <div class="btn-row" style="justify-content:flex-start;margin-top:.6rem;">
@@ -1300,7 +1303,7 @@ let rawParsed = null;
 const charts = {};
 let currentEditId = null;
 let modalOriginalCategory = null;
-let isDark = false;
+let isDark = !!(window.BronimoSettings && BronimoSettings.dark);
 const dashboardCache = {};
 let filterState = {};
 let filterPresets = []; // gemte filter-kombinationer: [{id, prefix, name, filters:{search,category,person,month,year,account,reviewed}}]
@@ -1368,15 +1371,24 @@ function configureChartDefaults(){
   Chart.defaults.borderColor = isDark ? '#42413D' : '#E8E4DA';
   Chart.defaults.font.family = "'Inter', sans-serif";
 }
-document.getElementById('themeToggle').addEventListener('click', () => {
-  isDark = !isDark;
-  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+// Tema styres af Grundindstillinger (bronimo-settings.js), fælles for alle familiens apps.
+// Kontakten i toppen skifter mellem Lyst og Mørkt og gemmes på samme måde.
+function showThemeToggle(){
   const btn = document.getElementById('themeToggle');
   btn.classList.toggle('on', isDark);
   btn.querySelector('.knob').textContent = isDark ? '🌙' : '☀️';
-  configureChartDefaults();
-  renderAll();
+}
+document.getElementById('themeToggle').addEventListener('click', () => {
+  if(window.BronimoSettings) BronimoSettings.setTheme(isDark ? 'light' : 'dark');
 });
+window.addEventListener('bronimo:theme', e => {
+  if(e.detail.dark === isDark) return;
+  isDark = e.detail.dark;
+  showThemeToggle();
+  configureChartDefaults();
+  try{ renderAll(); }catch(err){ /* data er ikke hentet endnu */ }
+});
+showThemeToggle();
 configureChartDefaults();
 
 /* ---------- Category logic ---------- */
@@ -4244,6 +4256,7 @@ async function bootAfterAuth(){
   document.getElementById('authOverlay').classList.remove('show');
   document.getElementById('appRoot').style.display = '';
   if(window.BronimoPasskey) BronimoPasskey.offer(sb);
+  if(window.BronimoSettings) BronimoSettings.init(sb);
   const data = await loadFromSupabase();
   if(data && data.transactions && data.categories){
     categories = data.categories.map(c => ({budget:null, ...c}));
@@ -4287,11 +4300,8 @@ document.getElementById('authSignupBtn').addEventListener('click', async () => {
     errEl.textContent = 'Teknisk fejl: ' + (err && err.message ? err.message : err);
   }
 });
-document.getElementById('logoutBtn').addEventListener('click', async () => {
-  // Kun denne app: et globalt log ud ville også logge dig ud af alle de andre apps og enheder.
-  await sb.auth.signOut({ scope: 'local' });
-  location.reload();
-});
+// Tema, tekststørrelse, Face ID og Log ud (kun denne app): fælles panel i alle familiens apps
+if(window.BronimoSettings) BronimoSettings.mount(document.getElementById('baseSettings'), { sb });
 
 /* ---------- Glemt adgangskode ---------- */
 function showRecovery(){
