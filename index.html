@@ -4287,7 +4287,8 @@ document.getElementById('authSignupBtn').addEventListener('click', async () => {
   }
 });
 document.getElementById('logoutBtn').addEventListener('click', async () => {
-  await sb.auth.signOut();
+  // Kun denne app: et globalt log ud ville også logge dig ud af alle de andre apps og enheder.
+  await sb.auth.signOut({ scope: 'local' });
   location.reload();
 });
 
