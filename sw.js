@@ -1,9 +1,10 @@
-const CACHE_NAME = 'budgetoverblik-v6';
+const CACHE_NAME = 'budgetoverblik-v7';
 const SHELL_FILES = [
   './',
   './index.html',
   './passkey.js',
   './bronimo-settings.js',
+  './bronimo-sheet.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png'
