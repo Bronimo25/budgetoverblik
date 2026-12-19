@@ -70,7 +70,7 @@
   *{box-sizing:border-box;}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter', sans-serif;padding:0 0 4rem;transition:background .2s ease, color .2s ease;}
   html,body{touch-action:manipulation;} /* ingen dobbelttryk-zoom */
-  .wrap{max-width:1600px;margin:0 auto;padding:0 1.5rem;}
+  .wrap{max-width:1920px;margin:0 auto;padding:0 1.5rem;}
 
   header{position:relative;overflow:hidden;background:var(--bg);border-bottom:1px solid var(--line);padding:3rem 0 2.25rem;}
   header::before{content:"";position:absolute;top:-150px;right:-90px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle, rgba(217,119,87,.32), rgba(217,119,87,0) 70%);pointer-events:none;}
@@ -271,6 +271,26 @@
   .ab-fillbtn{padding:.18rem .55rem;font-size:.72rem;border-radius:7px;background:transparent;color:var(--accent);border:1px solid var(--line);font-weight:600;}
   .ab-fillbtn:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-hover);}
 
+  /* Brede skærme: hele matrixen passer uden sidelæns scroll */
+  @media (min-width:1280px){
+    .ab-scroll{overflow-x:hidden;}
+    table.ab-table{min-width:0;table-layout:fixed;}
+    .ab-table th, .ab-table td{padding:.3rem .25rem;}
+    .ab-table thead th:first-child, .ab-table td.ab-name{width:clamp(220px,17vw,300px);min-width:0;max-width:none;padding-left:.6rem;}
+    .ab-table thead th:nth-child(2), .ab-table td.ab-note{width:112px;}
+    .ab-table thead th:nth-last-child(-n+2){width:96px;}
+    .ab-table .ab-input{width:100%;min-width:0;padding:.2rem .35rem;}
+    .ab-table .ab-noteinput{width:100%;}
+    .ab-table .ab-nm{max-width:none;flex:1;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25;}
+    .ab-table td.ab-name{white-space:normal;}
+    /* Rækkens knapper (Udfyld, ✎, ×) lægger sig ovenpå ved hover, så navnet kan vises i fuld længde */
+    .ab-table td.ab-name{position:sticky;}
+    .ab-table td.ab-name .ab-actions{position:absolute;right:.25rem;top:50%;transform:translateY(-50%);background:var(--bg-alt);padding:.1rem .1rem .1rem .35rem;border-radius:8px;box-shadow:-10px 0 8px -2px var(--bg-alt);opacity:0;}
+    .ab-table tr.ab-line:hover td.ab-name .ab-actions, .ab-table tr.ab-line:focus-within td.ab-name .ab-actions{opacity:1;}
+    @media (hover:none){ .ab-table td.ab-name .ab-actions{opacity:1;} }
+    .ab-table td.ab-name .ab-namecell{min-width:0;}
+    .ab-table .ab-addinput{width:100%;}
+  }
   .ab-input{width:76px;height:30px;text-align:right;padding:.2rem .5rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-family:'Inter', sans-serif;font-variant-numeric:tabular-nums;font-size:.82rem;color:var(--ink);transition:border-color .1s ease, box-shadow .1s ease;}
   .ab-input::placeholder{color:var(--muted);opacity:.4;}
   .ab-input:hover{border-color:var(--accent2);}
