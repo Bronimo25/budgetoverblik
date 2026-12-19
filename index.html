@@ -152,7 +152,7 @@
   .dot{width:9px;height:9px;border-radius:3px;display:inline-block;}
 
   /* ---- Overblik: 2-kolonne layout — posteringer/Budget/Udvikling til venstre (2/3), Fordeling til højre (1/3) ---- */
-  .overblik-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1.75rem;align-items:start;margin-top:2rem;}
+  .overblik-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(320px,1fr);gap:1.75rem;align-items:start;margin-top:2rem;}
   .overblik-side{display:flex;flex-direction:column;gap:1.75rem;min-width:0;}
   .overblik-side .eyebrow{display:block;}
   .overblik-side h2{font-size:1.05rem;}
@@ -378,6 +378,16 @@
   .inline-edit{font-family:inherit;font-size:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:6px;padding:.15rem .3rem;width:100%;transition:border-color .12s ease, background .12s ease;}
   .inline-edit:hover{border-color:var(--line);}
   .inline-edit:focus{outline:none;border-color:var(--accent);background:var(--bg);}
+  /* Desktop: kompakte posteringsrækker uden ombrudte beløb, fuldt kategorinavn og 📌 på samme linje */
+  @media (min-width:1001px){
+    td.amt-pos, td.amt-neg{white-space:nowrap;}
+    td.desc{white-space:nowrap;}
+    td.desc .desc-edit{width:calc(100% - 1.6rem);min-width:120px;display:inline-block;vertical-align:middle;}
+    td.desc .desc-edit + *{vertical-align:middle;}
+    td select.cat-edit{min-width:150px;width:100%;max-width:210px;text-overflow:ellipsis;}
+    tbody td{padding-top:.45rem;padding-bottom:.45rem;vertical-align:middle;}
+    td.note-cell textarea.note-edit{min-width:110px;}
+  }
   select.inline-edit{cursor:pointer;padding:.25rem .4rem;font-size:.75rem;font-weight:500;font-family:'Inter', sans-serif;}
   td.note-cell{max-width:260px;}
   td.note-cell .inline-edit{color:var(--ink);font-family:'Inter', sans-serif;font-size:.82rem;border-color:var(--line);background:var(--bg);}
