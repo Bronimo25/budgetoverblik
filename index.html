@@ -2522,7 +2522,7 @@ function renderAarsbudget(){
   function groupBlock(g, kind){
     // Overskrift vises når gruppen har flere linjer, eller når linjen er lagt i en gruppe med et andet navn end sit eget
     const one = g.lines[0];
-    if(g.lines.length < 2 && (['indtægter','diverse'].includes(String(one.group || '').trim().toLowerCase()) || String(one.group || '').trim().toLowerCase() === String(one.name || '').trim().toLowerCase())) return lineRow(one, false, false);
+    if(g.lines.length < 2 && !one.explicitGroup && (['indtægter','diverse'].includes(String(one.group || '').trim().toLowerCase()) || String(one.group || '').trim().toLowerCase() === String(one.name || '').trim().toLowerCase())) return lineRow(one, false, false);
     const key = kind + ':' + g.name;
     const collapsed = abCollapsed.has(key);
     const gc = abColorFor(g.name, g.lines);
@@ -2603,11 +2603,11 @@ function openAbLineModal(kind, lineId){
   document.getElementById('abLCat').innerHTML = '<option value="">— ingen —</option>' + categories.map(c => `<option value="${escAttr(c.name)}">${escAttr(c.name)}</option>`).join('');
   document.getElementById('abLCat').value = line ? line.matchCategory : '';
   const groupNames = new Set();
-  budgetLines(year).forEach(l => { if(l.kind === k && l.group && l.group !== l.name) groupNames.add(l.group); });
-  if(line && line.group && line.group !== line.name) groupNames.add(line.group);
+  budgetLines(year).forEach(l => { if(l.kind === k && l.group && (l.group !== l.name || l.explicitGroup)) groupNames.add(l.group); });
+  if(line && line.group && (line.group !== line.name || line.explicitGroup)) groupNames.add(line.group);
   const gsel = document.getElementById('abLGroup');
   gsel.innerHTML = '<option value="">Ingen gruppe</option>' + [...groupNames].map(g => `<option value="${escAttr(g)}">${escAttr(g)}</option>`).join('') + '<option value="__new__">+ Ny gruppe…</option>';
-  gsel.value = (line && line.group && line.group !== line.name) ? line.group : '';
+  gsel.value = (line && line.group && (line.group !== line.name || line.explicitGroup)) ? line.group : '';
   document.getElementById('abLGroupNew').style.display = 'none';
   document.getElementById('abLGroupNew').value = '';
   document.getElementById('abLSave').textContent = line ? 'Luk' : 'Tilføj';
@@ -2639,7 +2639,8 @@ document.getElementById('abLSave').addEventListener('click', () => {
   const cat = document.getElementById('abLCat').value;
   if(!match && !cat) match = name.toLowerCase();
   const gv = document.getElementById('abLGroup').value;
-  const group = (gv === '__new__' ? document.getElementById('abLGroupNew').value.trim() : gv) || name;
+  const chosenGroup = (gv === '__new__' ? document.getElementById('abLGroupNew').value.trim() : gv);
+  const group = chosenGroup || name;
   const amtRaw = document.getElementById('abLAmount').value;
   const amt = parseFloat(String(amtRaw).replace(',', '.'));
   const yb = ensureYearBudget(abEditing.year);
@@ -2648,6 +2649,7 @@ document.getElementById('abLSave').addEventListener('click', () => {
   if(!line){ line = {id: newBudgetLineId(), kind: abEditing.kind, months: Array(12).fill(0)}; yb.lines.push(line); }
   line.name = name;
   line.group = group;
+  if(chosenGroup) line.explicitGroup = true; else delete line.explicitGroup;
   line.match = match;
   line.matchCategory = cat;
   line.fast = abEditing.kind === 'expense' ? document.getElementById('abLFast').checked : false;
@@ -2918,7 +2920,7 @@ function abGroupOptions(kind, selected){
     // kun rigtige grupper (mindst 2 linjer eller en kategori), ikke linjer der står for sig selv
     seen.push(l.group);
   });
-  const real = seen.filter(g => { const m = budgetLines(abSelectedYear()).filter(l => l.kind === kind && l.group === g); return m.length > 1 || m.some(l => l.name !== g); });
+  const real = seen.filter(g => { const m = budgetLines(abSelectedYear()).filter(l => l.kind === kind && l.group === g); return m.length > 1 || m.some(l => l.name !== g || l.explicitGroup); });
   return '<option value="">Ingen gruppe</option>' + real.map(g => `<option value="${escAttr(g)}"${g === selected ? ' selected' : ''}>Gruppe: ${escAttr(g)}</option>`).join('') + '<option value="__new__">+ Ny gruppe…</option>';
 }
 function abSubmitAdd(kind){
@@ -2940,7 +2942,7 @@ function abCreateInline(kind, name, group, amount){
   const year = abSelectedYear();
   const yb = ensureYearBudget(year);
   const cat = categories.find(c => c.name.toLowerCase() === name.toLowerCase());
-  const line = {id: newBudgetLineId(), kind, group: group || (cat ? cat.name : name), name, match: cat ? '' : name.toLowerCase(), matchCategory: cat ? cat.name : '', fast: false, note: '', months: Array(12).fill(amount > 0 || amount < 0 ? amount : 0)};
+  const line = {id: newBudgetLineId(), kind, group: group || (cat ? cat.name : name), explicitGroup: !!group, name, match: cat ? '' : name.toLowerCase(), matchCategory: cat ? cat.name : '', fast: false, note: '', months: Array(12).fill(amount > 0 || amount < 0 ? amount : 0)};
   yb.lines.push(line);
   const form = abBody.querySelector('.ab-addform[data-kind="' + kind + '"]');
   if(form){ form.querySelectorAll('input').forEach(i => { i.value = ''; i.classList.remove('ab-bad'); }); form.querySelector('.ab-addgroup').value = ''; form.querySelector('.ab-addnewgroup').style.display = 'none'; }
