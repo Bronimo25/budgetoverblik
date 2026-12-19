@@ -2505,7 +2505,9 @@ function renderAarsbudget(){
     return order.map(g => ({name: g, lines: map[g]}));
   }
   function groupBlock(g, kind){
-    if(g.lines.length < 2) return lineRow(g.lines[0], false, false);
+    // Overskrift vises når gruppen har flere linjer, eller når linjen er lagt i en gruppe med et andet navn end sit eget
+    const one = g.lines[0];
+    if(g.lines.length < 2 && (['indtægter','diverse'].includes(String(one.group || '').trim().toLowerCase()) || String(one.group || '').trim().toLowerCase() === String(one.name || '').trim().toLowerCase())) return lineRow(one, false, false);
     const key = kind + ':' + g.name;
     const collapsed = abCollapsed.has(key);
     const head = `<tr class="ab-group" data-gkey="${escAttr(key)}" tabindex="0" role="button" aria-expanded="${collapsed ? 'false' : 'true'}"><td class="ab-name"><span class="ab-chev">${collapsed ? '▸' : '▾'}</span>${escAttr(g.name)}<span class="ab-count">${g.lines.length}</span></td><td></td>${cellsFor(sumB(g.lines), sumA(g.lines), kind, null)}</tr>`;
