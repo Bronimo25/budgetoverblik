@@ -289,7 +289,6 @@
     .ab-table tr.ab-line:hover td.ab-name .ab-actions, .ab-table tr.ab-line:focus-within td.ab-name .ab-actions{opacity:1;}
     @media (hover:none){ .ab-table td.ab-name .ab-actions{opacity:1;} }
     .ab-table td.ab-name .ab-namecell{min-width:0;}
-    .ab-table .ab-addinput{width:100%;}
   }
   .ab-input{width:76px;height:30px;text-align:right;padding:.2rem .5rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-family:'Inter', sans-serif;font-variant-numeric:tabular-nums;font-size:.82rem;color:var(--ink);transition:border-color .1s ease, box-shadow .1s ease;}
   .ab-input::placeholder{color:var(--muted);opacity:.4;}
@@ -303,6 +302,15 @@
   .ab-noteinput::placeholder{color:var(--muted);opacity:.45;}
   .ab-noteinput:hover{border-color:var(--line);}
   .ab-noteinput:focus{border-color:var(--accent);background:var(--bg-alt);color:var(--ink);outline:none;box-shadow:0 0 0 3px var(--accent-soft);}
+  td.ab-addcell{padding:.35rem .6rem;}
+  .ab-addform{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;position:sticky;left:.6rem;width:max-content;max-width:calc(100vw - 5rem);}
+  .ab-addform .ab-addinput{width:260px;}
+  .ab-addform .ab-addinput.ab-addamt{width:170px;text-align:right;}
+  .ab-addform .ab-addnewgroup{width:170px;}
+  .ab-addgroup{height:30px;padding:0 .5rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:.8rem 'Inter',sans-serif;color:var(--ink);max-width:220px;}
+  .ab-addbtn{height:30px;padding:0 .9rem;font-size:.8rem;border-radius:8px;}
+  .ab-addinput.ab-bad{border-color:var(--negative);}
+  @media (min-width:1280px){ .ab-table .ab-addform .ab-addinput{width:260px;} .ab-table .ab-addform .ab-addinput.ab-addamt{width:170px;} .ab-table .ab-addform .ab-addnewgroup{width:170px;} }
   .ab-addinput{width:100%;height:30px;padding:.2rem .65rem;border:1px dashed var(--line);border-radius:8px;background:transparent;font-family:'Inter', sans-serif;font-size:.8rem;color:var(--ink);}
   .ab-addinput::placeholder{color:var(--muted);}
   .ab-addinput:hover{border-color:var(--accent2);}
@@ -1231,7 +1239,7 @@
   <div class="modal">
     <h3 id="abLineTitle">Budgetlinje</h3>
     <div class="modal-field"><label>Navn</label><input type="text" id="abLName" placeholder="fx Forsikring – hus"></div>
-    <div class="modal-field"><label>Gruppe</label><input type="text" id="abLGroup" list="abGroupList" placeholder="fx Forsikringer"><datalist id="abGroupList"></datalist></div>
+    <div class="modal-field"><label>Gruppe (valgfri) — samler flere linjer under én overskrift</label><select id="abLGroup"></select><input type="text" id="abLGroupNew" placeholder="Navn på ny gruppe, fx Forsikringer" style="display:none;margin-top:.4rem;"></div>
     <div class="modal-field"><label>Stikord i posteringens tekst (adskilt med komma)</label><input type="text" id="abLMatch" placeholder="fx netflix, disney — tomt = brug navnet"></div>
     <div class="modal-field"><label>…eller alle posteringer i kategorien (bruges kun hvis stikord er tomme)</label><select id="abLCat"></select></div>
     <div class="modal-field checkbox-field" id="abLFastWrap"><label><input type="checkbox" id="abLFast"> Fast udgift (indgår i "Faste udgifter" i sammenligningen)</label></div>
@@ -2321,7 +2329,7 @@ function abPatchBody(body, html){
 }
 function abFocusSelector(el){
   if(!el || !el.dataset) return null;
-  if(el.classList.contains('ab-addinput')) return '.ab-addinput[data-kind="' + el.dataset.kind + '"]';
+  if(el.classList.contains('ab-addinput')) return '.ab-addinput[data-kind="' + el.dataset.kind + '"][data-f="' + (el.dataset.f || 'name') + '"]';
   if(el.dataset.line && el.dataset.col) return 'input[data-line="' + el.dataset.line + '"][data-col="' + el.dataset.col + '"]';
   return null;
 }
@@ -2393,7 +2401,7 @@ function renderAarsbudget(){
       const hasPrev = budgetLines(year - 1).length > 0;
       const hasPrevTx = transactions.some(t => bdate(t).getFullYear() === year - 1 && !isExcludedCategory(t.category));
       nh = `<div class="ab-empty"><h3>Kom i gang med budgettet for ${year}</h3>
-        <ol><li>Tilføj jeres indtægter, fx løn.</li><li>Tilføj udgifterne — skriv navnet i bunden af hver sektion i tabellen, og tryk Enter.</li><li>Skriv beløbene direkte i tabellen. I "Pr. md." sætter du samme beløb for alle måneder.</li></ol>
+        <ol><li>Tilføj jeres indtægter, fx løn.</li><li>Tilføj udgifterne — skriv navn (og evt. beløb pr. måned) i bunden af hver sektion i tabellen, og tryk Enter eller Tilføj.</li><li>Skriv beløbene direkte i tabellen. I "Pr. md." sætter du samme beløb for alle måneder.</li></ol>
         <div class="ab-empty-actions"><button type="button" data-ab-go="income">+ Tilføj indtægt</button><button type="button" class="secondary" data-ab-go="expense">+ Tilføj udgift</button>${hasPrev ? '<button type="button" class="secondary" data-ab-go="copy">Kopiér sidste års budget</button>' : ''}${hasPrevTx ? '<button type="button" class="secondary" data-ab-go="actual">Foreslå ud fra sidste års tal</button>' : ''}</div></div>`;
     } else if(total(bInc) === 0 && total(bExp) > 0){
       nh = `<div class="ab-warn"><span>Der er endnu ingen budgetteret indtægt — derfor er rådighedsbeløbet negativt.</span><button type="button" class="secondary small" data-ab-go="income">+ Tilføj indtægt</button></div>`;
@@ -2496,7 +2504,13 @@ function renderAarsbudget(){
   const totalRow = (label, b, a, kind, cls) => `<tr class="ab-total ${cls || ''}"><td class="ab-name">${label}</td><td></td>${cellsFor(b, a, kind, null)}</tr>`;
   const sectionRow = label => `<tr class="ab-section"><td class="ab-name">${label}</td><td colspan="15"></td></tr>`;
   const addRow = kind => mode === 'budget'
-    ? `<tr class="ab-add"><td class="ab-name"><input type="text" class="ab-addinput" data-kind="${kind}" autocomplete="off" placeholder="+ Tilføj ${kind === 'income' ? 'indtægt' : 'udgift'}…" title="Skriv et navn og tryk Enter" aria-label="Tilføj ${kind === 'income' ? 'indtægtslinje' : 'udgiftslinje'}"></td><td colspan="15"></td></tr>`
+    ? `<tr class="ab-add"><td class="ab-addcell" colspan="16"><div class="ab-addform" data-kind="${kind}">
+        <input type="text" class="ab-addinput" data-kind="${kind}" data-f="name" autocomplete="off" placeholder="+ Ny ${kind === 'income' ? 'indtægt' : 'udgift'} — skriv navn…" aria-label="Navn på ny ${kind === 'income' ? 'indtægtslinje' : 'udgiftslinje'}">
+        <select class="ab-addgroup" data-kind="${kind}" title="Gruppe: samler flere linjer under én overskrift (valgfri)">${abGroupOptions(kind)}</select>
+        <input type="text" class="ab-addinput ab-addnewgroup" data-kind="${kind}" data-f="group" autocomplete="off" placeholder="Navn på ny gruppe" style="display:none;">
+        <input type="text" class="ab-addinput ab-addamt" data-kind="${kind}" data-f="amt" inputmode="decimal" autocomplete="off" placeholder="Beløb pr. md. (valgfri)" aria-label="Beløb pr. måned">
+        <button type="button" class="ab-addbtn" data-kind="${kind}">Tilføj</button>
+      </div></td></tr>`
     : '';
   function unbudgetedRows(rows, kind){
     if(mode === 'budget' || !rows.length) return '';
@@ -2552,7 +2566,6 @@ function openAbLineModal(kind, lineId){
   abEditing = {year, id: line ? line.id : null, kind: k};
   document.getElementById('abLineTitle').textContent = (line ? 'Redigér ' : 'Ny ') + (k === 'income' ? 'indtægtslinje' : 'udgiftslinje') + ' — ' + year;
   document.getElementById('abLName').value = line ? line.name : '';
-  document.getElementById('abLGroup').value = line ? line.group : '';
   document.getElementById('abLMatch').value = line ? line.match : '';
   document.getElementById('abLNote').value = line ? line.note : '';
   document.getElementById('abLAmount').value = '';
@@ -2561,9 +2574,14 @@ function openAbLineModal(kind, lineId){
   document.getElementById('abLDelete').style.display = line ? '' : 'none';
   document.getElementById('abLCat').innerHTML = '<option value="">— ingen —</option>' + categories.map(c => `<option value="${escAttr(c.name)}">${escAttr(c.name)}</option>`).join('');
   document.getElementById('abLCat').value = line ? line.matchCategory : '';
-  const groupNames = new Set(categories.map(c => c.name));
-  budgetLines(year).forEach(l => { if(l.group) groupNames.add(l.group); });
-  document.getElementById('abGroupList').innerHTML = [...groupNames].map(g => `<option value="${escAttr(g)}">`).join('');
+  const groupNames = new Set();
+  budgetLines(year).forEach(l => { if(l.kind === k && l.group && l.group !== l.name) groupNames.add(l.group); });
+  if(line && line.group && line.group !== line.name) groupNames.add(line.group);
+  const gsel = document.getElementById('abLGroup');
+  gsel.innerHTML = '<option value="">Ingen gruppe</option>' + [...groupNames].map(g => `<option value="${escAttr(g)}">${escAttr(g)}</option>`).join('') + '<option value="__new__">+ Ny gruppe…</option>';
+  gsel.value = (line && line.group && line.group !== line.name) ? line.group : '';
+  document.getElementById('abLGroupNew').style.display = 'none';
+  document.getElementById('abLGroupNew').value = '';
   document.getElementById('abLSave').textContent = line ? 'Luk' : 'Tilføj';
   document.getElementById('abLCancel').style.display = 'none';
   document.getElementById('abLineOverlay').classList.add('show');
@@ -2571,6 +2589,11 @@ function openAbLineModal(kind, lineId){
 }
 function closeAbLineModal(){ document.getElementById('abLineOverlay').classList.remove('show'); abEditing = null; }
 
+document.getElementById('abLGroup').addEventListener('change', e => {
+  const n = document.getElementById('abLGroupNew');
+  n.style.display = e.target.value === '__new__' ? '' : 'none';
+  if(e.target.value === '__new__') n.focus();
+});
 document.getElementById('abLCancel').addEventListener('click', closeAbLineModal);
 document.getElementById('abLDelete').addEventListener('click', () => {
   if(!abEditing || !abEditing.id) return;
@@ -2587,7 +2610,8 @@ document.getElementById('abLSave').addEventListener('click', () => {
   let match = document.getElementById('abLMatch').value.trim();
   const cat = document.getElementById('abLCat').value;
   if(!match && !cat) match = name.toLowerCase();
-  const group = document.getElementById('abLGroup').value.trim() || cat || (abEditing.kind === 'income' ? 'Indtægter' : 'Diverse');
+  const gv = document.getElementById('abLGroup').value;
+  const group = (gv === '__new__' ? document.getElementById('abLGroupNew').value.trim() : gv) || name;
   const amtRaw = document.getElementById('abLAmount').value;
   const amt = parseFloat(String(amtRaw).replace(',', '.'));
   const yb = ensureYearBudget(abEditing.year);
@@ -2770,6 +2794,12 @@ abBody.addEventListener('input', e => {
   if(abApplyInput(el, true)){ renderAarsbudget(); abAfterEdit(); }
 });
 abBody.addEventListener('change', e => {
+  if(e.target.classList && e.target.classList.contains('ab-addgroup')){
+    const ng = e.target.parentNode.querySelector('.ab-addnewgroup');
+    ng.style.display = e.target.value === '__new__' ? '' : 'none';
+    if(e.target.value === '__new__') ng.focus();
+    return;
+  }
   const el = e.target;
   if(!el.dataset || !el.dataset.line || !el.dataset.col) return;
   if(el.classList.contains('ab-addinput')) return;
@@ -2783,8 +2813,8 @@ abBody.addEventListener('keydown', e => {
   const el = e.target;
   // Tilføj-felt: Enter opretter en ny linje
   if(el.classList.contains('ab-addinput')){
-    if(e.key === 'Enter'){ e.preventDefault(); abCreateInline(el.dataset.kind, el.value); }
-    else if(e.key === 'Escape'){ el.value = ''; el.blur(); }
+    if(e.key === 'Enter'){ e.preventDefault(); abSubmitAdd(el.dataset.kind); }
+    else if(e.key === 'Escape'){ el.closest('.ab-addform').querySelectorAll('input').forEach(i => i.value = ''); el.blur(); }
     return;
   }
   // Gruppe-række: Enter/mellemrum folder ud/sammen
@@ -2853,18 +2883,51 @@ function abToggleGroup(key){
   abSaveCollapsed();
   renderAarsbudget();
 }
-function abCreateInline(kind, name){
+function abGroupOptions(kind, selected){
+  const seen = [];
+  budgetLines(abSelectedYear()).forEach(l => {
+    if(l.kind !== kind || !l.group || seen.includes(l.group)) return;
+    // kun rigtige grupper (mindst 2 linjer eller en kategori), ikke linjer der står for sig selv
+    seen.push(l.group);
+  });
+  const real = seen.filter(g => { const m = budgetLines(abSelectedYear()).filter(l => l.kind === kind && l.group === g); return m.length > 1 || m.some(l => l.name !== g); });
+  return '<option value="">Ingen gruppe</option>' + real.map(g => `<option value="${escAttr(g)}"${g === selected ? ' selected' : ''}>Gruppe: ${escAttr(g)}</option>`).join('') + '<option value="__new__">+ Ny gruppe…</option>';
+}
+function abSubmitAdd(kind){
+  const form = abBody.querySelector('.ab-addform[data-kind="' + kind + '"]');
+  if(!form) return;
+  const name = form.querySelector('[data-f="name"]').value.trim();
+  if(!name){ form.querySelector('[data-f="name"]').focus(); return; }
+  const sel = form.querySelector('.ab-addgroup');
+  let group = sel.value;
+  if(group === '__new__') group = form.querySelector('[data-f="group"]').value.trim();
+  const amtRaw = form.querySelector('[data-f="amt"]').value.trim();
+  const amt = amtRaw === '' ? null : parseDK(amtRaw);
+  if(amtRaw !== '' && amt === null){ const a = form.querySelector('[data-f="amt"]'); a.classList.add('ab-bad'); a.focus(); return; }
+  abCreateInline(kind, name, group, amt);
+}
+function abCreateInline(kind, name, group, amount){
   name = String(name || '').trim();
   if(!name) return;
   const year = abSelectedYear();
   const yb = ensureYearBudget(year);
   const cat = categories.find(c => c.name.toLowerCase() === name.toLowerCase());
-  const line = {id: newBudgetLineId(), kind, group: cat ? cat.name : (kind === 'income' ? 'Indtægter' : 'Diverse'), name, match: cat ? '' : name.toLowerCase(), matchCategory: cat ? cat.name : '', fast: kind === 'expense', note: '', months: Array(12).fill(0)};
+  const line = {id: newBudgetLineId(), kind, group: group || (cat ? cat.name : name), name, match: cat ? '' : name.toLowerCase(), matchCategory: cat ? cat.name : '', fast: false, note: '', months: Array(12).fill(amount > 0 || amount < 0 ? amount : 0)};
   yb.lines.push(line);
+  const form = abBody.querySelector('.ab-addform[data-kind="' + kind + '"]');
+  if(form){ form.querySelectorAll('input').forEach(i => { i.value = ''; i.classList.remove('ab-bad'); }); form.querySelector('.ab-addgroup').value = ''; form.querySelector('.ab-addnewgroup').style.display = 'none'; }
   renderAll();
+  abRefreshAddGroups();
   const cell = abBody.querySelector('.ab-input[data-line="' + line.id + '"][data-m="0"]');
-  if(cell) cell.focus();
+  if(cell){ cell.scrollIntoView({block:'nearest'}); cell.focus(); }
   if(window.BronimoSheet) BronimoSheet.saved(() => { yb.lines = yb.lines.filter(l => l.id !== line.id); renderAll(); }, 'Linjen "' + name + '" er tilføjet ✓');
+}
+function abRefreshAddGroups(){
+  abBody.querySelectorAll('.ab-addgroup').forEach(sel => {
+    const keep = sel.value;
+    sel.innerHTML = abGroupOptions(sel.dataset.kind, keep);
+    if([...sel.options].some(o => o.value === keep)) sel.value = keep;
+  });
 }
 function abFocusAdd(kind){
   if(abMode !== 'budget'){ abMode = 'budget'; renderAarsbudget(); }
@@ -2926,6 +2989,8 @@ function abOpenFill(lineId, anchor){
 }
 
 abBody.addEventListener('click', e => {
+  const ab = e.target.closest('.ab-addbtn');
+  if(ab){ abSubmitAdd(ab.dataset.kind); return; }
   const b = e.target.closest('button[data-act]');
   if(b){
     if(b.dataset.act === 'edit') openAbLineModal(null, b.dataset.id);
@@ -4812,6 +4877,7 @@ function scheduleAutosave(){
   if(!autosaveEnabled) return;
   clearTimeout(autosaveTimer);
   autosavePending = true;
+  setSaveStatus('Gemmer om lidt…');
   autosaveTimer = setTimeout(() => { autosavePending = false; saveToSupabase(); }, 800);
 }
 
@@ -4957,6 +5023,9 @@ sb.auth.onAuthStateChange((event, session) => {
   }
 });
 
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'hidden' && autosavePending){ clearTimeout(autosaveTimer); autosavePending = false; saveToSupabase(); }
+});
 document.getElementById('saveDirectBtn').addEventListener('click', () => saveToSupabase(false, true));
 document.getElementById('navSaveBtn').addEventListener('click', () => saveToSupabase(false, true));
 
