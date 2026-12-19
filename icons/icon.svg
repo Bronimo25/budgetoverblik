@@ -2,11 +2,8 @@
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F9E8F"/><stop offset="1" stop-color="#1D5F73"/></linearGradient></defs>
 <rect width="512" height="512" rx="116" fill="url(#g)"/>
 <g transform="translate(256 256) scale(1) translate(-256 -256)">
-<g fill="none" stroke-width="64" stroke-linecap="butt" transform="rotate(-90 256 256)">
-<circle cx="256" cy="256" r="124" stroke="#ffffff" stroke-opacity=".28"/>
-<circle cx="256" cy="256" r="124" stroke="#FFFFFF" stroke-dasharray="330 779"/>
-<circle cx="256" cy="256" r="124" stroke="#F4B860" stroke-dasharray="150 779" stroke-dashoffset="-350"/>
-</g>
-<circle cx="256" cy="256" r="46" fill="#fff"/>
-<text x="256" y="276" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="56" text-anchor="middle" fill="#1D5F73">kr</text>
-</g></svg>
+<g fill="none" stroke-width="112" transform="rotate(-90 256 256)">
+<circle cx="256" cy="256" r="136" stroke="#FFFFFF" stroke-dasharray="470 855"/>
+<circle cx="256" cy="256" r="136" stroke="#F4B860" stroke-dasharray="250 855" stroke-dashoffset="-500"/>
+<circle cx="256" cy="256" r="136" stroke="#FFFFFF" stroke-opacity=".4" stroke-dasharray="75 855" stroke-dashoffset="-780"/>
+</g></g></svg>
