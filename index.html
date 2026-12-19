@@ -389,6 +389,14 @@
     .table-card tbody tr.month-header-row{ padding:0; }
     .table-card tbody tr.month-header-row td{ display:block; padding:0; }
   }
+
+  /* Kun lodret scroll: intet sidelæns træk på telefonen (19. dec).
+     Lange ord brydes i stedet for at gøre siden bredere, og siden og arkene kan ikke trækkes vandret.
+     Bevidst vandrette rækker (chips) og tabeller ruller stadig vandret i deres egen boks. */
+  html{overflow-x:hidden;overscroll-behavior-x:none;}
+  body{overflow-wrap:break-word;}
+  @media (max-width:768px){body{overflow-wrap:anywhere;}table{overflow-wrap:normal;}}
+  .mp-list,.bulk-toolbar,.auth-screen,.modal{overflow-x:hidden;overscroll-behavior-x:none;}
 </style>
 </head>
 <body>
