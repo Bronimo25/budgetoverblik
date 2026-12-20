@@ -822,7 +822,7 @@
       <button data-tab="setup"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Setup</button>
     </nav>
     <div class="tabnav-actions">
-      <span id="saveStatusOverblik" class="nav-save-status"></span>
+      <span id="saveStatusOverblik" class="nav-save-status" style="display:none;"></span>
     </div>
   </div>
 </div>
@@ -1430,7 +1430,7 @@
     <h2 style="margin-top:2.5rem;">Gem, eksportér og importér</h2>
     <div class="btn-row" style="justify-content:flex-start;margin-top:1rem;flex-wrap:wrap;align-items:center;gap:.6rem;">
       <button id="saveDirectBtn">💾 Gem til Supabase</button>
-      <span id="saveStatus" style="font-size:.82rem;color:var(--muted);">Ikke gemt endnu</span>
+      <span id="saveStatus" style="font-size:.82rem;color:var(--muted);display:none;">Ikke gemt endnu</span>
     </div>
     <p style="font-size:.8rem;color:var(--muted);margin:.4rem 0 0;">Dine data gemmes automatisk i Supabase et par sekunder efter hver ændring, og er tilgængelige fra alle enheder du logger ind på.</p>
     <div class="btn-row" style="justify-content:flex-start;margin-top:.6rem;">
@@ -5235,11 +5235,14 @@ let autosavePending = false;
 function dataSig(payload){ const {exportedAt, ...rest} = payload; return JSON.stringify(rest); }
 
 function setSaveStatus(text){
+  // Gem-status vises kun, når der er noget galt (konflikt/fejl) — ellers gemmer appen stille og roligt automatisk
+  const problem = /konflikt|Kunne ikke|fejl|pause|Ingen data/i.test(String(text || ''));
   const el = document.getElementById('saveStatus');
-  if(el) el.textContent = text;
+  if(el){ el.textContent = text; el.style.display = problem ? '' : 'none'; }
   const el2 = document.getElementById('saveStatusOverblik');
   if(el2){
     el2.textContent = text;
+    el2.style.display = problem ? '' : 'none';
     const t = String(text||'');
     el2.classList.toggle('is-saving', /^Gemmer/.test(t));
     el2.classList.toggle('is-saved', /^(Gemt|Alt er gemt|Hentet)/.test(t));
