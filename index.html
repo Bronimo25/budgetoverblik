@@ -675,6 +675,22 @@
     .mb-card{background:linear-gradient(135deg,color-mix(in srgb,var(--accent-soft) 45%,var(--bg-alt)),var(--bg-alt));}
     .chart-card{background:var(--bg-alt);}
   }
+
+  /* ==== UI-løft 3b: kategorikort, matrix ==== */
+  .topcats{margin-top:1.25rem;}
+  .topcats-head{display:flex;align-items:baseline;gap:.6rem;margin-bottom:.6rem;}
+  .topcats-sub{font-size:.78rem;color:var(--muted);}
+  .topcats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.85rem;}
+  .topcat{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 15%,var(--bg-alt)),var(--bg-alt) 80%);border:1px solid var(--line);border-radius:var(--radius,16px);padding:.95rem 1.05rem;box-shadow:var(--shadow-soft);}
+  .tc-top{display:flex;align-items:center;gap:.5rem;font-size:.84rem;font-weight:600;color:var(--ink);}
+  .tc-dot{width:10px;height:10px;border-radius:4px;background:var(--c);flex-shrink:0;}
+  .tc-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tc-amt{font-size:1.25rem;font-weight:700;margin:.45rem 0 .5rem;font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+  .tc-bar{height:6px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,var(--line));overflow:hidden;}
+  .tc-bar i{display:block;height:100%;background:var(--c);border-radius:999px;transition:width .6s cubic-bezier(.2,.8,.2,1);}
+  .tc-pct{font-size:.72rem;color:var(--muted);margin-top:.4rem;}
+  #fuMatrixBody td{white-space:nowrap;font-size:.76rem;padding-left:.35rem;padding-right:.35rem;}
+  .matrix-scroll table th{white-space:nowrap;padding-left:.35rem;padding-right:.35rem;}
 </style>
 </head>
 <body>
@@ -788,6 +804,7 @@
         <div class="kpi expense"><div class="eyebrow">Udgifter</div><div class="val" id="kpiExpense-overblik">0 kr.</div><div class="sub" id="kpiExpenseSub-overblik">–</div></div>
         <div class="kpi net"><div class="eyebrow">Netto</div><div class="val" id="kpiNet-overblik">0 kr.</div><div class="sub" id="kpiNetSub-overblik">–</div></div>
       </div>
+      <div id="topCats" class="topcats"></div>
     </div>
 
     <div class="overblik-layout">
@@ -2185,8 +2202,8 @@ function renderYearCumulativeChart(year, monthlyNet){
   const lineColor = isDark ? '#8FAF7C' : '#6A8759';
   charts[key] = new Chart(canvas, {
     type:'line',
-    data:{ labels: monthNames, datasets:[{ label:'Kumuleret netto', data, borderColor:lineColor, backgroundColor:lineColor+'33', fill:true, tension:.25, pointRadius:3 }] },
-    options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{ ticks:{ callback: v => fmtAxis(v) } } }, plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>fmt(c.raw)}} } }
+    data:{ labels: monthNames, datasets:[{ label:'Kumuleret netto', data, borderColor:lineColor, backgroundColor:ctx => { const a = ctx.chart.chartArea; if(!a) return lineColor+'22'; const g = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom); g.addColorStop(0, lineColor+'55'); g.addColorStop(1, lineColor+'00'); return g; }, fill:true, tension:.4, pointRadius:0, pointHoverRadius:6, pointBackgroundColor:lineColor }] },
+    options:{ animations:{ colors:false }, responsive:true, maintainAspectRatio:false, scales:{ y:{ ticks:{ callback: v => fmtAxis(v) } } }, plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>fmt(c.raw)}} } }
   });
 }
 document.getElementById('yoYear').addEventListener('change', renderYearOverview);
@@ -3904,8 +3921,18 @@ function renderDoughnut(prefix, sums){
   const borderCol = getComputedStyle(document.documentElement).getPropertyValue('--bg-alt').trim() || '#fff';
   charts[key] = new Chart(canvas, {
     type:'doughnut',
-    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:borderCol, borderWidth:2 }] },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>c.label+': '+fmt(c.raw)}} } }
+    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:borderCol, borderWidth:3, borderRadius:7, spacing:1, hoverOffset:6 }] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'68%', plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>c.label+': '+fmt(c.raw)}} } },
+    plugins:[{ id:'centerTotal', afterDraw(ch){
+      const {ctx, chartArea:a} = ch; if(!a) return;
+      const tot = ch.data.datasets[0].data.reduce((x,y)=>x+y,0), cx = (a.left+a.right)/2, cy = (a.top+a.bottom)/2;
+      const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#222';
+      const mu = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim() || '#888';
+      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = mu; ctx.font = '500 11px Inter, sans-serif'; ctx.fillText('UDGIFTER I ALT', cx, cy - 14);
+      ctx.fillStyle = ink; ctx.font = '700 20px Inter, sans-serif'; ctx.fillText(fmt(tot), cx, cy + 8);
+      ctx.restore();
+    } }]
   });
   const total = values.reduce((a,b)=>a+b,0);
   if(legend) legend.innerHTML = labels.map((l,i) => {
@@ -3941,7 +3968,7 @@ function renderMonthBar(prefix, txList, amountFn){
   const hasIncome = keys.some(k => months[k].income > 0);
   const datasets = cats.map(c => ({ label: c, data: keys.map(k => months[k].byCat[c] || 0), backgroundColor: catColor(c), stack: 'udgifter', borderRadius: 2 }));
   // Indtægter som omridset søjle, så den ikke forveksles med grønne udgiftskategorier (fx Dagligvarer)
-  if(hasIncome) datasets.unshift({ label: 'Indtægter', data: keys.map(k => months[k].income), backgroundColor: incomeColor + '22', borderColor: incomeColor, borderWidth: 2, stack: 'indtaegter', borderRadius: 4 });
+  if(hasIncome) datasets.unshift({ label: 'Indtægter', data: keys.map(k => months[k].income), backgroundColor: incomeColor + '40', borderColor: incomeColor + '99', borderWidth: 1, stack: 'indtaegter', borderRadius: 6 });
   const monthExpense = keys.map(k => Object.values(months[k].byCat).reduce((a, b) => a + b, 0));
   charts[key] = new Chart(canvas, {
     type: 'bar',
@@ -4160,6 +4187,17 @@ function renderDashboard(prefix, txList, amountFn, person){
   applyTableFilters(prefix); // tegner også KPI'er og grafer ud fra de aktive filtre
 }
 
+function renderTopCats(sums){
+  const el = document.getElementById('topCats'); if(!el) return;
+  const entries = Object.entries(sums).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]);
+  if(!entries.length){ el.innerHTML = ''; return; }
+  const total = entries.reduce((a, e) => a + e[1], 0);
+  const colorOf = c => (categories.find(x => x.name === c) || {}).color || '#A6A196';
+  el.innerHTML = '<div class="topcats-head"><span class="eyebrow">Største udgifter</span><span class="topcats-sub">i det valgte udsnit</span></div><div class="topcats-row">'
+    + entries.slice(0, 6).map(([c, v]) => { const col = colorOf(c), pct = total ? v / total * 100 : 0;
+      return `<div class="topcat" style="--c:${col}"><div class="tc-top"><span class="tc-dot"></span><span class="tc-name">${escAttr(c)}</span></div><div class="tc-amt">${fmt(v)}</div><div class="tc-bar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="tc-pct">${pct.toFixed(pct < 10 ? 1 : 0).replace('.', ',')} % af udgifterne</div></div>`; }).join('')
+    + '</div>';
+}
 function sparkSvg(d){
   const w = 100, h = 30, pad = 3, mn = Math.min(...d), mx = Math.max(...d), span = (mx - mn) || 1;
   const pts = d.map((v, i) => [pad + i * (w - 2 * pad) / (d.length - 1), h - pad - (v - mn) / span * (h - 2 * pad)]);
@@ -4244,6 +4282,7 @@ function renderDashboardFigures(prefix, filtered, amountFn, person){
 
   const sums = computeCategoryNetExpense(totalsList, amountFn);
   renderDoughnut(prefix, sums);
+  if(prefix === 'overblik') renderTopCats(sums);
 
   renderMonthBar(prefix, totalsList, amountFn);
   renderKpiSparks(prefix, totalsList, amountFn);
