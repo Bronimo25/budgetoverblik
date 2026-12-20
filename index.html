@@ -598,6 +598,99 @@
     .tabnav button.active{font-weight:700;}
     .kpi .val{font-size:1.5rem;}
   }
+
+  /* ==== UI-løft 3: venstremenu og bløde kort (desktop) ==== */
+  #sidebar{display:contents;}
+  #sbToggle{display:none;}
+  @media (min-width:1100px){
+    #appRoot{--sbw:252px;display:grid;grid-template-columns:var(--sbw) minmax(0,1fr);align-items:start;min-height:100vh;}
+    html.sb-collapsed #appRoot{--sbw:78px;}
+    #appRoot > main.wrap{grid-column:2;max-width:none;width:100%;padding:1.5rem 2rem 4rem;margin:0;min-width:0;}
+    #appRoot > script{display:none;}
+    #sidebar{display:flex;flex-direction:column;grid-column:1;grid-row:1;position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden;padding:1.25rem 1rem 1rem;border-right:1px solid var(--line);
+      background:linear-gradient(180deg,var(--bg-alt) 0%,color-mix(in srgb,var(--accent-soft) 38%,var(--bg-alt)) 100%);scrollbar-width:thin;}
+    #sidebar header{padding:0;border:none;background:none;overflow:visible;}
+    #sidebar header::before,#sidebar header::after{display:none;}
+    #sidebar header .wrap{padding:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:.5rem;max-width:none;}
+    #sidebar .title-block{gap:.65rem;min-width:0;}
+    #sidebar .title-block .mark{width:38px;height:38px;border-radius:11px;flex-shrink:0;}
+    #sidebar .title-block{flex:1 1 auto;}
+    #sidebar .title-block h1{font-size:1.08rem;line-height:1.15;white-space:nowrap;}
+    #sidebar .title-block p{display:none;}
+    #sbToggle{display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border-radius:9px;border:none;background:transparent;color:var(--muted);cursor:pointer;flex-shrink:0;}
+    #sbToggle:hover{background:var(--accent-soft);color:var(--accent-hover);}
+    #sbToggle svg{width:18px;height:18px;}
+    #sidebar > .wrap{padding:0;max-width:none;margin:0;flex:1 1 auto;display:flex;flex-direction:column;min-height:0;}
+    #sidebar .tabnav-row{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:1rem;padding:1.1rem 0 .5rem;flex:1 1 auto;justify-content:space-between;}
+    #sidebar .tabnav{flex-direction:column;flex-wrap:nowrap;gap:2px;}
+    #sidebar .tabnav button{width:100%;justify-content:flex-start;gap:.7rem;border-radius:11px;padding:.58rem .75rem;font-size:.88rem;font-weight:500;}
+    #sidebar .tabnav button .ni{display:block;width:19px;height:19px;flex-shrink:0;}
+    #sidebar .tabnav button:hover{background:color-mix(in srgb,var(--accent-soft) 70%,transparent);color:var(--ink);}
+    #sidebar .tabnav button.active{background:var(--accent-soft);color:var(--accent-hover);font-weight:600;box-shadow:inset 3px 0 0 var(--accent);}
+    :root[data-theme="dark"] #sidebar .tabnav button.active{color:var(--accent);}
+    #sidebar .tabnav .pdot{width:9px;height:9px;margin:0 5px;}
+    #sidebar .tabnav .pavatar{display:none;}
+    #sidebar .nav-sep{width:auto;height:auto;background:none;margin:.95rem 0 .3rem;padding:0 .75rem;align-self:stretch;font-size:.66rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);opacity:.85;}
+    #sidebar .nav-sep::before{content:attr(data-label);}
+    #sidebar .tabnav-actions{flex-direction:row;align-items:center;gap:.6rem;padding:.25rem .25rem 0;}
+    #sidebar .header-right{flex-direction:column;align-items:stretch;gap:.7rem;margin-top:.5rem;}
+    #sidebar .stamp{order:-1;text-align:left;padding:.85rem 1rem;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--bg-alt)),color-mix(in srgb,#8B5FA0 16%,var(--bg-alt)));box-shadow:none;border:1px solid var(--line);}
+    #sidebar .stamp .label{color:var(--muted);font-size:.64rem;}
+    #sidebar .stamp .amount{color:var(--ink);font-size:1.35rem;}
+    #sidebar .theme-toggle{align-self:flex-start;}
+
+    /* Smal menu */
+    html.sb-collapsed #sidebar{padding:1.1rem .6rem;align-items:center;}
+    html.sb-collapsed #sidebar header .wrap{flex-direction:column;gap:.7rem;}
+    html.sb-collapsed #sidebar .title-block div:last-child{display:none;}
+    html.sb-collapsed #sidebar .tabnav button{font-size:0;gap:0;justify-content:center;padding:.65rem 0;width:48px;}
+    html.sb-collapsed #sidebar .tabnav button .pdot{display:none;}
+    html.sb-collapsed #sidebar .tabnav .pavatar{display:flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;color:#fff;font-size:.72rem;font-weight:700;}
+    html.sb-collapsed #sidebar .tabnav .ni{margin:0;}
+    html.sb-collapsed #sidebar .nav-sep{margin:.55rem 0;height:1px;padding:0;background:var(--line);width:34px;align-self:center;}
+    html.sb-collapsed #sidebar .nav-sep::before{content:none;}
+    html.sb-collapsed #sidebar .tabnav-row{align-items:center;}
+    html.sb-collapsed #sidebar .tabnav-actions{flex-direction:column;padding:0;}
+    html.sb-collapsed #sidebar .nav-save-status{font-size:0;gap:0;}
+    html.sb-collapsed #sidebar .stamp{display:none;}
+    html.sb-collapsed #sidebar .header-right{align-items:center;}
+    html.sb-collapsed #sidebar .theme-toggle{align-self:center;}
+    html.sb-collapsed #sidebar .tabnav-actions{gap:.9rem;margin-bottom:.4rem;}
+    html.sb-collapsed #sidebar .nav-save-status{height:8px;}
+    html.sb-collapsed #sidebar .title-block{flex:0 0 auto;}
+
+    /* Matrix tilpasset menuens bredde */
+    .ab-table thead th:first-child,.ab-table td.ab-name{width:clamp(200px,calc((100vw - var(--sbw)) * .19),300px);}
+
+    /* Bløde, fadede kort */
+    .tab-panel{padding-top:.5rem;}
+    .tab-panel h2{font-size:1.45rem;}
+    .kpi.income{background:linear-gradient(135deg,color-mix(in srgb,var(--positive) 15%,var(--bg-alt)),var(--bg-alt) 75%);}
+    .kpi.expense{background:linear-gradient(135deg,color-mix(in srgb,var(--negative) 15%,var(--bg-alt)),var(--bg-alt) 75%);}
+    .kpi.net{background:linear-gradient(135deg,color-mix(in srgb,#8B5FA0 14%,var(--bg-alt)),var(--bg-alt) 75%);}
+    .kpi::after{position:absolute;top:1rem;right:1.1rem;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;background:color-mix(in srgb,currentColor 14%,transparent);}
+    .kpi.income::after{content:"↗";color:var(--positive);}
+    .kpi.expense::after{content:"↘";color:var(--negative);}
+    .kpi.net::after{content:"=";color:#8B5FA0;}
+    .mb-card{background:linear-gradient(135deg,color-mix(in srgb,var(--accent-soft) 45%,var(--bg-alt)),var(--bg-alt));}
+    .chart-card{background:var(--bg-alt);}
+  }
+
+  /* ==== UI-løft 3b: kategorikort, matrix ==== */
+  .topcats{margin-top:1.25rem;}
+  .topcats-head{display:flex;align-items:baseline;gap:.6rem;margin-bottom:.6rem;}
+  .topcats-sub{font-size:.78rem;color:var(--muted);}
+  .topcats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.85rem;}
+  .topcat{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 15%,var(--bg-alt)),var(--bg-alt) 80%);border:1px solid var(--line);border-radius:var(--radius,16px);padding:.95rem 1.05rem;box-shadow:var(--shadow-soft);}
+  .tc-top{display:flex;align-items:center;gap:.5rem;font-size:.84rem;font-weight:600;color:var(--ink);}
+  .tc-dot{width:10px;height:10px;border-radius:4px;background:var(--c);flex-shrink:0;}
+  .tc-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tc-amt{font-size:1.25rem;font-weight:700;margin:.45rem 0 .5rem;font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+  .tc-bar{height:6px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,var(--line));overflow:hidden;}
+  .tc-bar i{display:block;height:100%;background:var(--c);border-radius:999px;transition:width .6s cubic-bezier(.2,.8,.2,1);}
+  .tc-pct{font-size:.72rem;color:var(--muted);margin-top:.4rem;}
+  #fuMatrixBody td{white-space:nowrap;font-size:.76rem;padding-left:.35rem;padding-right:.35rem;}
+  .matrix-scroll table th{white-space:nowrap;padding-left:.35rem;padding-right:.35rem;}
 </style>
 </head>
 <body>
@@ -653,23 +746,50 @@
     <nav class="tabnav" id="tabNav">
       <button data-tab="overblik" class="active"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overblik</button>
       <!-- person-faner indsættes her af JS -->
-      <span class="nav-sep" aria-hidden="true"></span>
+      <span class="nav-sep" data-label="Løbende" aria-hidden="true"></span>
       <button data-tab="fasteudgifter"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg>Faste udgifter</button>
       <button data-tab="laan" data-also="laangeneral"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 21h18"/></svg>Lån</button>
-      <span class="nav-sep" aria-hidden="true"></span>
+      <span class="nav-sep" data-label="Planlægning" aria-hidden="true"></span>
       <button data-tab="aarsbudget"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Årsbudget</button>
       <button data-tab="kategorier"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1"/></svg>Kategorier</button>
       <button data-tab="aarsoversigt"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Årsoversigt</button>
-      <span class="nav-sep" aria-hidden="true"></span>
+      <span class="nav-sep" data-label="System" aria-hidden="true"></span>
       <button data-tab="setup"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Setup</button>
     </nav>
     <div class="tabnav-actions">
-      <button type="button" id="navSaveBtn" title="Gem dine data i Supabase">💾 Gem</button>
       <span id="saveStatusOverblik" class="nav-save-status"></span>
     </div>
   </div>
 </div>
 
+<script>
+/* Venstremenu på desktop: header + menu flyttes ind i en sidebar. Under 1100px er den usynlig (display:contents), så mobil er uændret. */
+(function(){
+  const root = document.getElementById('appRoot');
+  const header = root.querySelector(':scope > header');
+  const navWrap = header.nextElementSibling;
+  const hr = header.querySelector('.header-right');
+  const aside = document.createElement('aside'); aside.id = 'sidebar';
+  root.insertBefore(aside, header);
+  aside.append(header, navWrap);
+  const mq = window.matchMedia('(min-width:1100px)');
+  const place = () => { if(mq.matches) aside.appendChild(hr); else header.querySelector('.wrap').appendChild(hr); };
+  mq.addEventListener('change', place); place();
+  const tog = document.createElement('button');
+  tog.id = 'sbToggle'; tog.type = 'button'; tog.setAttribute('aria-label', 'Skjul eller vis menuen'); tog.title = 'Skjul/vis menu';
+  tog.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>';
+  header.querySelector('.title-block').after(tog);
+  let saved = null; try{ saved = localStorage.getItem('bo-sb'); }catch(e){}
+  const apply = c => document.documentElement.classList.toggle('sb-collapsed', c);
+  apply(saved ? saved === 'c' : window.innerWidth < 1400);
+  tog.addEventListener('click', () => { const c = !document.documentElement.classList.contains('sb-collapsed'); apply(c); try{ localStorage.setItem('bo-sb', c ? 'c' : 'o'); }catch(e){} window.dispatchEvent(new Event('resize')); });
+  // Tooltips til den smalle menu
+  new MutationObserver(() => {}).disconnect();
+  const nav = document.getElementById('tabNav');
+  const tips = () => nav.querySelectorAll('button[data-tab]').forEach(b => { if(!b.title) b.title = b.textContent.trim(); });
+  tips(); new MutationObserver(tips).observe(nav, {childList:true});
+})();
+</script>
 <main class="wrap">
 
   <!-- ===== OVERBLIK ===== -->
@@ -684,6 +804,7 @@
         <div class="kpi expense"><div class="eyebrow">Udgifter</div><div class="val" id="kpiExpense-overblik">0 kr.</div><div class="sub" id="kpiExpenseSub-overblik">–</div></div>
         <div class="kpi net"><div class="eyebrow">Netto</div><div class="val" id="kpiNet-overblik">0 kr.</div><div class="sub" id="kpiNetSub-overblik">–</div></div>
       </div>
+      <div id="topCats" class="topcats"></div>
     </div>
 
     <div class="overblik-layout">
@@ -2081,8 +2202,8 @@ function renderYearCumulativeChart(year, monthlyNet){
   const lineColor = isDark ? '#8FAF7C' : '#6A8759';
   charts[key] = new Chart(canvas, {
     type:'line',
-    data:{ labels: monthNames, datasets:[{ label:'Kumuleret netto', data, borderColor:lineColor, backgroundColor:lineColor+'33', fill:true, tension:.25, pointRadius:3 }] },
-    options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{ ticks:{ callback: v => fmtAxis(v) } } }, plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>fmt(c.raw)}} } }
+    data:{ labels: monthNames, datasets:[{ label:'Kumuleret netto', data, borderColor:lineColor, backgroundColor:ctx => { const a = ctx.chart.chartArea; if(!a) return lineColor+'22'; const g = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom); g.addColorStop(0, lineColor+'55'); g.addColorStop(1, lineColor+'00'); return g; }, fill:true, tension:.4, pointRadius:0, pointHoverRadius:6, pointBackgroundColor:lineColor }] },
+    options:{ animations:{ colors:false }, responsive:true, maintainAspectRatio:false, scales:{ y:{ ticks:{ callback: v => fmtAxis(v) } } }, plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>fmt(c.raw)}} } }
   });
 }
 document.getElementById('yoYear').addEventListener('change', renderYearOverview);
@@ -3603,8 +3724,9 @@ document.getElementById('tabNav').addEventListener('click', e => {
 /* ---------- Person-faner: byg nav-knapper og paneler dynamisk ud fra "people" ---------- */
 function buildPersonNav(){
   const nav = document.getElementById('tabNav');
-  nav.querySelectorAll('.person-tab-btn').forEach(b => b.remove());
+  nav.querySelectorAll('.person-tab-btn, .person-sep').forEach(b => b.remove());
   let anchor = nav.querySelector('[data-tab="overblik"]');
+  if(people.length){ const l = document.createElement('span'); l.className = 'nav-sep person-sep'; l.dataset.label = 'Personer'; l.setAttribute('aria-hidden', 'true'); anchor.after(l); anchor = l; }
   people.forEach(p => {
     const slug = SLUG[p.name];
     const btn = document.createElement('button');
@@ -3799,8 +3921,18 @@ function renderDoughnut(prefix, sums){
   const borderCol = getComputedStyle(document.documentElement).getPropertyValue('--bg-alt').trim() || '#fff';
   charts[key] = new Chart(canvas, {
     type:'doughnut',
-    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:borderCol, borderWidth:2 }] },
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>c.label+': '+fmt(c.raw)}} } }
+    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:borderCol, borderWidth:3, borderRadius:7, spacing:1, hoverOffset:6 }] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'68%', plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>c.label+': '+fmt(c.raw)}} } },
+    plugins:[{ id:'centerTotal', afterDraw(ch){
+      const {ctx, chartArea:a} = ch; if(!a) return;
+      const tot = ch.data.datasets[0].data.reduce((x,y)=>x+y,0), cx = (a.left+a.right)/2, cy = (a.top+a.bottom)/2;
+      const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#222';
+      const mu = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim() || '#888';
+      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = mu; ctx.font = '500 11px Inter, sans-serif'; ctx.fillText('UDGIFTER I ALT', cx, cy - 14);
+      ctx.fillStyle = ink; ctx.font = '700 20px Inter, sans-serif'; ctx.fillText(fmt(tot), cx, cy + 8);
+      ctx.restore();
+    } }]
   });
   const total = values.reduce((a,b)=>a+b,0);
   if(legend) legend.innerHTML = labels.map((l,i) => {
@@ -3836,7 +3968,7 @@ function renderMonthBar(prefix, txList, amountFn){
   const hasIncome = keys.some(k => months[k].income > 0);
   const datasets = cats.map(c => ({ label: c, data: keys.map(k => months[k].byCat[c] || 0), backgroundColor: catColor(c), stack: 'udgifter', borderRadius: 2 }));
   // Indtægter som omridset søjle, så den ikke forveksles med grønne udgiftskategorier (fx Dagligvarer)
-  if(hasIncome) datasets.unshift({ label: 'Indtægter', data: keys.map(k => months[k].income), backgroundColor: incomeColor + '22', borderColor: incomeColor, borderWidth: 2, stack: 'indtaegter', borderRadius: 4 });
+  if(hasIncome) datasets.unshift({ label: 'Indtægter', data: keys.map(k => months[k].income), backgroundColor: incomeColor + '40', borderColor: incomeColor + '99', borderWidth: 1, stack: 'indtaegter', borderRadius: 6 });
   const monthExpense = keys.map(k => Object.values(months[k].byCat).reduce((a, b) => a + b, 0));
   charts[key] = new Chart(canvas, {
     type: 'bar',
@@ -4055,6 +4187,17 @@ function renderDashboard(prefix, txList, amountFn, person){
   applyTableFilters(prefix); // tegner også KPI'er og grafer ud fra de aktive filtre
 }
 
+function renderTopCats(sums){
+  const el = document.getElementById('topCats'); if(!el) return;
+  const entries = Object.entries(sums).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]);
+  if(!entries.length){ el.innerHTML = ''; return; }
+  const total = entries.reduce((a, e) => a + e[1], 0);
+  const colorOf = c => (categories.find(x => x.name === c) || {}).color || '#A6A196';
+  el.innerHTML = '<div class="topcats-head"><span class="eyebrow">Største udgifter</span><span class="topcats-sub">i det valgte udsnit</span></div><div class="topcats-row">'
+    + entries.slice(0, 6).map(([c, v]) => { const col = colorOf(c), pct = total ? v / total * 100 : 0;
+      return `<div class="topcat" style="--c:${col}"><div class="tc-top"><span class="tc-dot"></span><span class="tc-name">${escAttr(c)}</span></div><div class="tc-amt">${fmt(v)}</div><div class="tc-bar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="tc-pct">${pct.toFixed(pct < 10 ? 1 : 0).replace('.', ',')} % af udgifterne</div></div>`; }).join('')
+    + '</div>';
+}
 function sparkSvg(d){
   const w = 100, h = 30, pad = 3, mn = Math.min(...d), mx = Math.max(...d), span = (mx - mn) || 1;
   const pts = d.map((v, i) => [pad + i * (w - 2 * pad) / (d.length - 1), h - pad - (v - mn) / span * (h - 2 * pad)]);
@@ -4139,6 +4282,7 @@ function renderDashboardFigures(prefix, filtered, amountFn, person){
 
   const sums = computeCategoryNetExpense(totalsList, amountFn);
   renderDoughnut(prefix, sums);
+  if(prefix === 'overblik') renderTopCats(sums);
 
   renderMonthBar(prefix, totalsList, amountFn);
   renderKpiSparks(prefix, totalsList, amountFn);
@@ -5210,7 +5354,7 @@ document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'hidden' && autosavePending){ clearTimeout(autosaveTimer); autosavePending = false; saveToSupabase(); }
 });
 document.getElementById('saveDirectBtn').addEventListener('click', () => saveToSupabase(false, true));
-document.getElementById('navSaveBtn').addEventListener('click', () => saveToSupabase(false, true));
+
 
 /* ---------- Indstillinger UI ---------- */
 function syncSettingsUI(){
