@@ -637,7 +637,9 @@
     #sidebar .stamp{order:-1;text-align:left;padding:.85rem 1rem;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--bg-alt)),color-mix(in srgb,#8B5FA0 16%,var(--bg-alt)));box-shadow:none;border:1px solid var(--line);}
     #sidebar .stamp .label{color:var(--muted);font-size:.64rem;}
     #sidebar .stamp .amount{color:var(--ink);font-size:1.35rem;}
-    #sidebar .theme-toggle{align-self:flex-start;}
+    #sidebar .theme-toggle{align-self:center;}
+    #sidebar .tabnav-actions{padding:0 .75rem;}
+    #sidebar .tabnav-row{gap:.4rem;}
 
     /* Smal menu */
     html.sb-collapsed #sidebar{padding:1.1rem .6rem;align-items:center;}
@@ -756,6 +758,31 @@
     .ab-table .ab-input{padding:.2rem .15rem;font-size:.78rem;}
     .ab-table td.ab-note .ab-noteinput{font-size:.72rem;}
   }
+
+  /* ==== Indlæsningskort i menuen ==== */
+  .import-card{display:none;}
+  @media (min-width:1100px){
+    #sidebar .import-card:not([hidden]){display:block;order:-1;border:1px solid var(--line);border-radius:14px;padding:.75rem .9rem;background:var(--bg-alt);}
+    html.sb-collapsed #sidebar .import-card{display:none !important;}
+    .ic-title{font-size:.64rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:.45rem;}
+    .ic-row{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;padding:.28rem 0;font-size:.8rem;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);}
+    .ic-row:first-of-type{border-top:none;}
+    .ic-name{color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+    .ic-date{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink);text-align:right;white-space:nowrap;display:flex;flex-direction:column;line-height:1.2;}
+    .ic-date small{font-weight:400;font-size:.68rem;color:var(--muted);}
+    .ic-row.mid .ic-date small{color:#B8862B;}
+    .ic-row.old .ic-date small{color:var(--negative);font-weight:600;}
+    .ic-hint{font-size:.68rem;color:var(--muted);margin-top:.5rem;}
+  }
+
+  @media (min-width:1100px){
+    #sidebar > .wrap{flex:1 0 auto;}
+    #sidebar .tabnav-row{flex:1 0 auto;padding:.8rem 0 .3rem;}
+    #sidebar .header-right{flex-shrink:0;}
+    #sidebar .tabnav button{padding:.48rem .75rem;}
+    #sidebar .nav-sep{margin:.7rem 0 .2rem;}
+    #sidebar .stamp{padding:.65rem .9rem;}
+  }
 </style>
 </head>
 <body>
@@ -802,6 +829,7 @@
         <div class="label">Netto saldo, i alt</div>
         <div class="amount" id="stampNet">0 kr.</div>
       </div>
+      <div class="import-card" id="importCard" hidden></div>
     </div>
   </div>
 </header>
@@ -838,12 +866,17 @@
   root.insertBefore(aside, header);
   aside.append(header, navWrap);
   const mq = window.matchMedia('(min-width:1100px)');
-  const place = () => { if(mq.matches) aside.appendChild(hr); else header.querySelector('.wrap').appendChild(hr); };
+  const themeBtn = hr.querySelector('.theme-toggle');
+  const place = () => {
+    if(mq.matches){ aside.appendChild(hr); const act = navWrap.querySelector('.tabnav-actions'); if(act) act.appendChild(themeBtn); }
+    else { header.querySelector('.wrap').appendChild(hr); hr.prepend(themeBtn); }
+  };
   mq.addEventListener('change', place); place();
   const tog = document.createElement('button');
   tog.id = 'sbToggle'; tog.type = 'button'; tog.setAttribute('aria-label', 'Skjul eller vis menuen'); tog.title = 'Skjul/vis menu';
   tog.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>';
   header.querySelector('.title-block').after(tog);
+  place();
   let saved = null; try{ saved = localStorage.getItem('bo-sb'); }catch(e){}
   const apply = c => document.documentElement.classList.toggle('sb-collapsed', c);
   apply(saved ? saved === 'c' : window.innerWidth < 1400);
@@ -4518,6 +4551,36 @@ function updateStamp(){
   // så tallet her ikke bliver kunstigt negativt af overførsler til konti I ikke har importeret.
   const net = transactions.reduce((s,t) => s + (isExcludedCategory(t.category) ? 0 : t.amount), 0);
   setText('stampNet', (net<0?'-':'') + fmt(Math.abs(net)));
+  renderImportCard();
+}
+
+// Lille kort i menuen: seneste indlæste postering pr. konto — så man kan hente næste CSV fra banken fra den dato
+function renderImportCard(){
+  const el = document.getElementById('importCard'); if(!el) return;
+  const last = new Map(); // kontonøgle -> {raw, date}
+  transactions.forEach(t => {
+    if(!t.account || !(t.date instanceof Date) || isNaN(t.date)) return;
+    const key = extractAccountNumber(t.account) || t.account;
+    const cur = last.get(key);
+    if(!cur || t.date > cur.date) last.set(key, {raw: t.account, date: t.date});
+  });
+  if(!last.size){ el.hidden = true; el.innerHTML = ''; return; }
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const shortName = raw => {
+    const num = extractAccountNumber(raw);
+    const entry = num && accounts.find(a => a.number === num);
+    if(entry && entry.alias) return entry.alias;
+    return num ? 'Konto …' + String(num).slice(-4) : raw;
+  };
+  const rows = [...last.values()].sort((a, b) => a.date - b.date).map(({raw, date}) => {
+    const d0 = new Date(date); d0.setHours(0, 0, 0, 0);
+    const days = Math.round((today - d0) / 86400000);
+    const ago = days <= 0 ? 'i dag' : days === 1 ? 'i går' : days + ' dage siden';
+    const cls = days > 21 ? ' old' : days > 10 ? ' mid' : '';
+    return `<div class="ic-row${cls}" title="${escAttr(accountDisplayLabel(raw))}"><span class="ic-name">${escAttr(shortName(raw))}</span><span class="ic-date">${date.toLocaleDateString('da-DK')}<small>${ago}</small></span></div>`;
+  }).join('');
+  el.hidden = false;
+  el.innerHTML = '<div class="ic-title">Sidst indlæst</div>' + rows + '<div class="ic-hint">Hent næste CSV fra og med datoen</div>';
 }
 
 function renderAll(){
