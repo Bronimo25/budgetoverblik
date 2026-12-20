@@ -633,7 +633,6 @@
     #sidebar .nav-sep{width:auto;height:auto;background:none;margin:.95rem 0 .3rem;padding:0 .75rem;align-self:stretch;font-size:.66rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);opacity:.85;}
     #sidebar .nav-sep::before{content:attr(data-label);}
     #sidebar .tabnav-actions{flex-direction:row;align-items:center;gap:.6rem;padding:.25rem .25rem 0;}
-    #sidebar #navSaveBtn{flex:0 0 auto;}
     #sidebar .header-right{flex-direction:column;align-items:stretch;gap:.7rem;margin-top:.5rem;}
     #sidebar .stamp{order:-1;text-align:left;padding:.85rem 1rem;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--bg-alt)),color-mix(in srgb,#8B5FA0 16%,var(--bg-alt)));box-shadow:none;border:1px solid var(--line);}
     #sidebar .stamp .label{color:var(--muted);font-size:.64rem;}
@@ -652,8 +651,6 @@
     html.sb-collapsed #sidebar .nav-sep::before{content:none;}
     html.sb-collapsed #sidebar .tabnav-row{align-items:center;}
     html.sb-collapsed #sidebar .tabnav-actions{flex-direction:column;padding:0;}
-    html.sb-collapsed #sidebar #navSaveBtn{font-size:0;width:42px;height:42px;padding:0;}
-    html.sb-collapsed #sidebar #navSaveBtn::before{content:"💾";font-size:1.05rem;}
     html.sb-collapsed #sidebar .nav-save-status{font-size:0;gap:0;}
     html.sb-collapsed #sidebar .stamp{display:none;}
     html.sb-collapsed #sidebar .header-right{align-items:center;}
@@ -744,7 +741,6 @@
       <button data-tab="setup"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Setup</button>
     </nav>
     <div class="tabnav-actions">
-      <button type="button" id="navSaveBtn" title="Gem dine data i Supabase">💾 Gem</button>
       <span id="saveStatusOverblik" class="nav-save-status"></span>
     </div>
   </div>
@@ -5319,7 +5315,7 @@ document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'hidden' && autosavePending){ clearTimeout(autosaveTimer); autosavePending = false; saveToSupabase(); }
 });
 document.getElementById('saveDirectBtn').addEventListener('click', () => saveToSupabase(false, true));
-document.getElementById('navSaveBtn').addEventListener('click', () => saveToSupabase(false, true));
+
 
 /* ---------- Indstillinger UI ---------- */
 function syncSettingsUI(){
