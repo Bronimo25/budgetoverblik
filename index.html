@@ -783,6 +783,90 @@
     #sidebar .nav-sep{margin:.7rem 0 .2rem;}
     #sidebar .stamp{padding:.65rem .9rem;}
   }
+
+  /* ===== Årsbudget: kortvisning ===== */
+  .kpi-row.kpi-row-4{grid-template-columns:repeat(4,1fr);}
+  .abc-monthbar{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:1.6rem;}
+  .abc-monthbar button{background:var(--bg-alt);border:1px solid var(--line);color:var(--muted);padding:.38rem .75rem;font-size:.8rem;font-weight:500;border-radius:999px;}
+  .abc-monthbar button:hover{border-color:var(--accent2);color:var(--ink);}
+  .abc-monthbar button.active,.abc-monthbar button.active:hover{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .abc-hint{margin:.7rem 0 0;font-size:.82rem;color:var(--muted);max-width:90ch;}
+  .abc-sechead{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin:1.8rem 0 .8rem;}
+  .abc-sechead h3{margin:0;font-size:1.1rem;}
+  .abc-sechead .sub{font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);}
+  .abc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:1rem;align-items:start;}
+  .abc-card{margin:0;background:var(--bg-alt);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-soft, var(--shadow));overflow:hidden;}
+  .abc-head{display:flex;align-items:center;gap:.7rem;padding:.95rem 1.05rem;background:color-mix(in srgb, var(--gc) 9%, var(--bg-alt));}
+  .abc-head[role="button"]{cursor:pointer;}
+  .abc-head[role="button"]:hover{background:color-mix(in srgb, var(--gc) 15%, var(--bg-alt));}
+  .abc-head:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+  .abc-dot{width:12px;height:12px;border-radius:50%;background:var(--gc);flex-shrink:0;box-shadow:0 0 0 4px color-mix(in srgb, var(--gc) 22%, transparent);}
+  .abc-title{display:flex;flex-direction:column;min-width:0;flex:1;}
+  .abc-title b{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .abc-title small{font-size:.74rem;color:var(--muted);}
+  .abc-spark{width:64px;height:26px;color:var(--gc);flex-shrink:0;}
+  .abc-spark .spark{width:100%;height:26px;display:block;}
+  .abc-sum{display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;}
+  .abc-sum b{font-size:1.02rem;font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+  .abc-sum small{font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .abc-chev{color:var(--muted);font-size:.8rem;width:1rem;text-align:center;flex-shrink:0;}
+  .abc-gbar{padding:.1rem 1.05rem .95rem;}
+  .abc-body{padding:.2rem 1.05rem .6rem;}
+  .abc-line{padding:.8rem 0;border-top:1px solid var(--line);}
+  .abc-card.single .abc-line{border-top:none;padding-top:.5rem;}
+  .abc-line:first-child{border-top:none;}
+  .abc-line-top{display:flex;align-items:flex-end;justify-content:space-between;gap:.8rem;}
+  .abc-nm{display:flex;flex-direction:column;gap:.15rem;min-width:0;flex:1;}
+  .abc-name{font-size:.88rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .abc-line.nameless .abc-name{display:none;}
+  .abc-fast{font-size:.62rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:.05rem .3rem;vertical-align:middle;}
+  .abc-note{width:100%;border:none;border-bottom:1px dashed transparent;background:transparent;padding:.15rem 0;font:.76rem 'Inter',sans-serif;color:var(--muted);border-radius:0;}
+  .abc-note::placeholder{color:transparent;}
+  .abc-card:hover .abc-note::placeholder,.abc-note:focus::placeholder{color:var(--muted);opacity:.7;}
+  .abc-note:hover{border-bottom-color:var(--line);}
+  .abc-note:focus{outline:none;border-bottom:1px solid var(--accent);color:var(--ink);}
+  .abc-amtbox{display:flex;flex-direction:column;gap:.15rem;align-items:flex-end;flex-shrink:0;}
+  .abc-amtbox > span:first-child{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);}
+  .abc-inwrap{display:flex;align-items:center;gap:.35rem;}
+  .abc-inwrap em{font-style:normal;font-size:.78rem;color:var(--muted);}
+  .abc-amt,.abc-m{width:112px;text-align:right;padding:.42rem .6rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:600 .92rem 'Inter',sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);}
+  .abc-amt::placeholder{font-weight:500;color:var(--muted);}
+  .abc-amt:hover,.abc-m:hover{border-color:var(--accent2);}
+  .abc-amt:focus,.abc-m:focus{outline:none;border-color:var(--accent);background:var(--bg-alt);box-shadow:0 0 0 3px var(--accent-soft);}
+  .abc-amt.ab-bad,.abc-m.ab-bad{border-color:var(--negative);}
+  .abc-line-meta{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.45rem;font-size:.76rem;color:var(--muted);min-height:1.6rem;}
+  .abc-var{font-weight:500;color:#B7892F;}
+  .abc-acts{display:flex;align-items:center;gap:.1rem;margin-left:auto;}
+  .abc-lnk{white-space:nowrap;background:none;border:none;color:var(--muted);padding:.2rem .45rem;font-size:.76rem;border-radius:8px;}
+  .abc-lnk:hover{background:var(--accent-soft);color:var(--ink);border:none;}
+  .abc-acts .icon-btn{opacity:.55;}
+  .abc-line:hover .abc-acts .icon-btn,.abc-acts .icon-btn:focus-visible{opacity:1;}
+  .abc-prog{margin-top:.4rem;}
+  .abc-proginfo{display:flex;justify-content:space-between;font-size:.74rem;color:var(--muted);margin-bottom:.25rem;font-variant-numeric:tabular-nums;}
+  .abc-bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;}
+  .abc-bar i{display:block;height:100%;border-radius:99px;}
+  .abc-months{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:.45rem;margin-top:.8rem;}
+  .abc-mc{display:flex;flex-direction:column;gap:.15rem;font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+  .abc-mc.cur > span{color:var(--accent);font-weight:700;}
+  .abc-m{width:100%;padding:.36rem .45rem;font-size:.82rem;}
+  .abc-unbrow{display:flex;justify-content:space-between;gap:1rem;padding:.45rem 0;border-top:1px solid var(--line);font-size:.84rem;}
+  .abc-unbrow:first-child{border-top:none;}
+  .abc-add{margin-top:.9rem;}
+  .abc-add .ab-addform{position:static;width:auto;max-width:none;}
+  .abc-add .ab-addform .ab-addinput{width:240px;}
+  .abc-add .ab-addform .ab-addinput.ab-addamt{width:170px;}
+  .abc-empty{padding:1.2rem;border:1px dashed var(--line);border-radius:16px;color:var(--muted);font-size:.88rem;}
+  @media (max-width:1099px){
+    .kpi-row.kpi-row-4{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:640px){
+    .kpi-row.kpi-row-4{grid-template-columns:1fr;}
+    .abc-grid{grid-template-columns:1fr;}
+    .abc-spark{display:none;}
+    .abc-add .ab-addform .ab-addinput,.abc-add .ab-addform .ab-addinput.ab-addamt{width:100%;}
+    .abc-monthbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.3rem;}
+    .abc-monthbar button{flex-shrink:0;}
+  }
 </style>
 </head>
 <body>
@@ -1262,6 +1346,10 @@
         <h2 style="margin:0;">Budget for <span id="abYearLabel"></span></h2>
       </div>
       <div class="ab-controls">
+        <div class="ab-seg" id="abViewSeg" role="group" aria-label="Visning">
+          <button type="button" data-view="cards" title="Kort pr. gruppe — nemmest at redigere i">Kort</button>
+          <button type="button" data-view="matrix" title="Alle linjer og måneder i en tabel">Matrix</button>
+        </div>
         <div class="ab-seg" id="abModeSeg" role="group" aria-label="Hvad skal tabellen vise?">
           <button type="button" data-mode="budget" title="Redigér budgettet">Budget</button>
           <button type="button" data-mode="actual" title="Se faktisk forbrug">Faktisk</button>
@@ -1271,10 +1359,11 @@
       </div>
     </div>
 
-    <div class="kpi-row" style="margin-top:1.25rem;">
+    <div class="kpi-row kpi-row-4" style="margin-top:1.25rem;">
       <div class="kpi income"><div class="eyebrow">Budgetteret indtægt</div><div class="val" id="abKpiIncome">0 kr.</div><div class="sub" id="abKpiIncomeSub">–</div></div>
       <div class="kpi expense"><div class="eyebrow">Budgetterede udgifter</div><div class="val" id="abKpiExpense">0 kr.</div><div class="sub" id="abKpiExpenseSub">–</div></div>
       <div class="kpi net"><div class="eyebrow">Rådighedsbeløb pr. måned</div><div class="val" id="abKpiAvail">0 kr.</div><div class="sub" id="abKpiAvailSub">–</div></div>
+      <div class="kpi net"><div class="eyebrow">Opsparingsrate</div><div class="val" id="abKpiRate">–</div><div class="sub" id="abKpiRateSub">–</div></div>
     </div>
 
     <div id="abNotice"></div>
@@ -1284,6 +1373,31 @@
       <button class="secondary" id="abAddExpense">+ Udgiftslinje</button>
       <button class="secondary" id="abCopyPrev">Kopiér sidste års budget</button>
       <button class="secondary" id="abFromActual">Foreslå ud fra sidste års faktiske tal</button>
+    </div>
+
+    <div id="abCardsView">
+      <div class="abc-monthbar" id="abMonthSeg" role="group" aria-label="Vælg måned">
+        <button type="button" data-m="-1">Hele året</button><button type="button" data-m="0">Jan</button><button type="button" data-m="1">Feb</button><button type="button" data-m="2">Mar</button><button type="button" data-m="3">Apr</button><button type="button" data-m="4">Maj</button><button type="button" data-m="5">Jun</button><button type="button" data-m="6">Jul</button><button type="button" data-m="7">Aug</button><button type="button" data-m="8">Sep</button><button type="button" data-m="9">Okt</button><button type="button" data-m="10">Nov</button><button type="button" data-m="11">Dec</button>
+      </div>
+      <p class="abc-hint" id="abcHint"></p>
+      <div class="abc-sechead"><h3>Indtægter</h3><span class="sub" id="abcIncSum"></span></div>
+      <div class="abc-grid" id="abcIncGrid"></div>
+      <div class="abc-add"><div class="ab-addform" data-kind="income">
+          <input type="text" class="ab-addinput" data-kind="income" data-f="name" autocomplete="off" placeholder="+ Ny indtægt — skriv navn…" aria-label="Navn på ny indtægtslinje">
+          <select class="ab-addgroup" data-kind="income" title="Gruppe: samler flere linjer under ét kort (valgfri)"></select>
+          <input type="text" class="ab-addinput ab-addnewgroup" data-kind="income" data-f="group" autocomplete="off" placeholder="Navn på ny gruppe" style="display:none;">
+          <input type="text" class="ab-addinput ab-addamt" data-kind="income" data-f="amt" inputmode="decimal" autocomplete="off" placeholder="Beløb pr. md. (valgfri)" aria-label="Beløb pr. måned">
+          <button type="button" class="ab-addbtn" data-kind="income">Tilføj</button>
+        </div></div>
+      <div class="abc-sechead"><h3>Udgifter</h3><span class="sub" id="abcExpSum"></span></div>
+      <div class="abc-grid" id="abcExpGrid"></div>
+      <div class="abc-add"><div class="ab-addform" data-kind="expense">
+          <input type="text" class="ab-addinput" data-kind="expense" data-f="name" autocomplete="off" placeholder="+ Ny udgift — skriv navn…" aria-label="Navn på ny udgiftslinje">
+          <select class="ab-addgroup" data-kind="expense" title="Gruppe: samler flere linjer under ét kort (valgfri)"></select>
+          <input type="text" class="ab-addinput ab-addnewgroup" data-kind="expense" data-f="group" autocomplete="off" placeholder="Navn på ny gruppe" style="display:none;">
+          <input type="text" class="ab-addinput ab-addamt" data-kind="expense" data-f="amt" inputmode="decimal" autocomplete="off" placeholder="Beløb pr. md. (valgfri)" aria-label="Beløb pr. måned">
+          <button type="button" class="ab-addbtn" data-kind="expense">Tilføj</button>
+        </div></div>
     </div>
 
     <div style="margin-top:2rem;">
@@ -1303,7 +1417,7 @@
       <div class="rules-card"><div class="ab-progress" id="abProgress"></div></div>
     </div>
 
-    <div style="margin-top:2rem;">
+    <div style="margin-top:2rem;" id="abMatrixSection">
       <span class="eyebrow">Matrix</span>
       <h2>Pr. linje og måned</h2>
       <p class="lede" id="abModeHint" style="max-width:80ch;"></p>
@@ -1776,6 +1890,9 @@ let ignoredTransferPairs = new Set(); // par af posterings-id'er brugeren har ma
 let yearBudgets = {}; // { "2027": { lines:[{id,kind,group,name,match,matchCategory,fast,note,months:[12]}] } }
 let loan = { principal: 0, category: '', monthlyRate: 2000, repayments: [], manualSavings: [] }; // { principal: hovedstol, category: hvilken kategori der tæller som opsparing til lånet, monthlyRate: fast månedligt afdrag brugt i "betalt af om"-fremskrivningen, repayments: [{id,date,amount,note}] — det der rent faktisk er givet/overdraget til långiver, manualSavings: [{id,label,amount}] — opsparing fra før appen havde posteringer for det (fx ældre år), tastet ind manuelt }
 let loans = []; // generaliseret flere-lån-version: [{id,name,principal,category,monthlyRate,repayments:[{id,date,amount,note}],manualSavings:[{id,label,amount}]}] — samme form som "loan" ovenfor, bare flere af dem. Den gamle "loan" (Bedste lån) beholdes indtil videre ved siden af.
+let abView = 'cards'; try{ abView = localStorage.getItem('budget.ab.view') === 'matrix' ? 'matrix' : 'cards'; }catch(e){}
+let abMonth = -1; // kortvisning: -1 = hele året, ellers 0–11
+let abcRestoring = false;
 let abMode = 'budget'; // visning i Årsbudget-matrixen: budget | actual | diff
 let abEditing = null; // linjen der redigeres i Årsbudget-dialogen
 const BUDGET_MONTHS = ['Jan','Feb','Mar','Apr','Maj','Jun','Jul','Aug','Sep','Okt','Nov','Dec'];
@@ -2709,6 +2826,11 @@ function renderAarsbudget(){
     diff: 'Faktisk minus budget for de måneder, der er gået. Rød = over budget (udgifter) eller under budget (indtægter).'
   };
   setText('abModeHint', hints[abMode]);
+  const cardsOn = abView === 'cards';
+  document.getElementById('abCardsView').style.display = cardsOn ? '' : 'none';
+  document.getElementById('abMatrixSection').style.display = cardsOn ? 'none' : '';
+  document.getElementById('abModeSeg').style.display = cardsOn ? 'none' : '';
+  document.querySelectorAll('#abViewSeg button').forEach(b => { const on = b.dataset.view === abView; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
 
   const lines = budgetLines(year);
   const {actual, unbudgetedExpense, unbudgetedIncome} = computeBudgetActuals(year);
@@ -2739,6 +2861,9 @@ function renderAarsbudget(){
   setText('abKpiExpenseSub', 'heraf faste udgifter: ' + fmt(total(bFast)));
   setText('abKpiAvail', (avail < 0 ? '-' : '') + fmt(Math.abs(avail / 12)));
   setText('abKpiAvailSub', (avail < 0 ? '-' : '') + fmt(Math.abs(avail)) + ' i året');
+  const rate = total(bInc) > 0 ? avail / total(bInc) * 100 : null;
+  setText('abKpiRate', rate === null ? '–' : Math.round(rate) + ' %');
+  setText('abKpiRateSub', rate === null ? 'Tilføj en indtægt først' : (rate < 0 ? 'budgettet går minus' : 'af indtægten er til overs'));
 
   const dcls = (v, kind) => { if(!Math.round(v)) return ''; const good = kind === 'income' ? v > 0 : v < 0; return good ? 'amt-pos' : 'amt-neg'; };
   const upto = arr => arr.slice(0, elapsed).reduce((x, y) => x + y, 0);
@@ -2751,7 +2876,7 @@ function renderAarsbudget(){
       const hasPrev = budgetLines(year - 1).length > 0;
       const hasPrevTx = transactions.some(t => bdate(t).getFullYear() === year - 1 && !isExcludedCategory(t.category));
       nh = `<div class="ab-empty"><h3>Kom i gang med budgettet for ${year}</h3>
-        <ol><li>Tilføj jeres indtægter, fx løn.</li><li>Tilføj udgifterne — skriv navn (og evt. beløb pr. måned) i bunden af hver sektion i tabellen, og tryk Enter eller Tilføj.</li><li>Skriv beløbene direkte i tabellen. I "Pr. md." sætter du samme beløb for alle måneder.</li></ol>
+        <ol><li>Tilføj jeres indtægter, fx løn.</li><li>Tilføj udgifterne — skriv navn (og evt. beløb pr. måned) i bunden af hver sektion, og tryk Enter eller Tilføj.</li><li>Skriv beløbene direkte i kortene. Et beløb pr. måned gælder alle måneder.</li></ol>
         <div class="ab-empty-actions"><button type="button" data-ab-go="income">+ Tilføj indtægt</button><button type="button" class="secondary" data-ab-go="expense">+ Tilføj udgift</button>${hasPrev ? '<button type="button" class="secondary" data-ab-go="copy">Kopiér sidste års budget</button>' : ''}${hasPrevTx ? '<button type="button" class="secondary" data-ab-go="actual">Foreslå ud fra sidste års tal</button>' : ''}</div></div>`;
     } else if(total(bInc) === 0 && total(bExp) > 0){
       nh = `<div class="ab-warn"><span>Der er endnu ingen budgetteret indtægt — derfor er rådighedsbeløbet negativt.</span><button type="button" class="secondary small" data-ab-go="income">+ Tilføj indtægt</button></div>`;
@@ -2799,6 +2924,8 @@ function renderAarsbudget(){
       }).join('');
     }
   }
+
+  renderAbCards({year, lines, actual, unbudgetedExpense, unbudgetedIncome, elapsed});
 
   // Matrix
   function abSpark(b, a){
@@ -3259,8 +3386,9 @@ function abGroupOptions(kind, selected){
   const real = seen.filter(g => { const m = budgetLines(abSelectedYear()).filter(l => l.kind === kind && l.group === g); return m.length > 1 || m.some(l => l.name !== g || l.explicitGroup); });
   return '<option value="">Ingen gruppe</option>' + real.map(g => `<option value="${escAttr(g)}"${g === selected ? ' selected' : ''}>Gruppe: ${escAttr(g)}</option>`).join('') + '<option value="__new__">+ Ny gruppe…</option>';
 }
-function abSubmitAdd(kind){
-  const form = abBody.querySelector('.ab-addform[data-kind="' + kind + '"]');
+function abSubmitAdd(kind, scope){
+  scope = scope || abBody;
+  const form = scope.querySelector('.ab-addform[data-kind="' + kind + '"]');
   if(!form) return;
   const name = form.querySelector('[data-f="name"]').value.trim();
   if(!name){ form.querySelector('[data-f="name"]').focus(); return; }
@@ -3270,9 +3398,10 @@ function abSubmitAdd(kind){
   const amtRaw = form.querySelector('[data-f="amt"]').value.trim();
   const amt = amtRaw === '' ? null : parseDK(amtRaw);
   if(amtRaw !== '' && amt === null){ const a = form.querySelector('[data-f="amt"]'); a.classList.add('ab-bad'); a.focus(); return; }
-  abCreateInline(kind, name, group, amt);
+  abCreateInline(kind, name, group, amt, scope);
 }
-function abCreateInline(kind, name, group, amount){
+function abCreateInline(kind, name, group, amount, scope){
+  scope = scope || abBody;
   name = String(name || '').trim();
   if(!name) return;
   const year = abSelectedYear();
@@ -3280,22 +3409,36 @@ function abCreateInline(kind, name, group, amount){
   const cat = categories.find(c => c.name.toLowerCase() === name.toLowerCase());
   const line = {id: newBudgetLineId(), kind, group: group || (cat ? cat.name : name), explicitGroup: !!group, name, match: cat ? '' : name.toLowerCase(), matchCategory: cat ? cat.name : '', fast: false, note: '', months: Array(12).fill(amount > 0 || amount < 0 ? amount : 0)};
   yb.lines.push(line);
-  const form = abBody.querySelector('.ab-addform[data-kind="' + kind + '"]');
+  const form = scope.querySelector('.ab-addform[data-kind="' + kind + '"]');
   if(form){ form.querySelectorAll('input').forEach(i => { i.value = ''; i.classList.remove('ab-bad'); }); form.querySelector('.ab-addgroup').value = ''; form.querySelector('.ab-addnewgroup').style.display = 'none'; }
+  const inCards = scope !== abBody;
+  if(inCards){ abOpenCards.add(kind + ':' + line.group); abSaveOpen(); }
   renderAll();
   abRefreshAddGroups();
-  const cell = abBody.querySelector('.ab-input[data-line="' + line.id + '"][data-m="0"]');
-  if(cell){ cell.scrollIntoView({block:'nearest'}); cell.focus(); }
+  if(inCards){
+    const inp = abCards.querySelector('.abc-line[data-id="' + line.id + '"] .abc-amt');
+    if(inp){ inp.scrollIntoView({block:'center'}); inp.focus(); }
+  } else {
+    const cell = abBody.querySelector('.ab-input[data-line="' + line.id + '"][data-m="0"]');
+    if(cell){ cell.scrollIntoView({block:'nearest'}); cell.focus(); }
+  }
   if(window.BronimoSheet) BronimoSheet.saved(() => { yb.lines = yb.lines.filter(l => l.id !== line.id); renderAll(); }, 'Linjen "' + name + '" er tilføjet ✓');
 }
 function abRefreshAddGroups(){
-  abBody.querySelectorAll('.ab-addgroup').forEach(sel => {
+  document.querySelectorAll('#tab-aarsbudget .ab-addgroup').forEach(sel => {
     const keep = sel.value;
-    sel.innerHTML = abGroupOptions(sel.dataset.kind, keep);
+    const html = abGroupOptions(sel.dataset.kind, keep);
+    if(sel.dataset.opts === html) return;
+    sel.innerHTML = html; sel.dataset.opts = html;
     if([...sel.options].some(o => o.value === keep)) sel.value = keep;
   });
 }
 function abFocusAdd(kind){
+  if(abView === 'cards'){
+    const el = document.querySelector('#abCardsView .ab-addinput[data-kind="' + kind + '"][data-f="name"]');
+    if(el){ el.scrollIntoView({block:'center', behavior:'smooth'}); el.focus({preventScroll:true}); }
+    return;
+  }
   if(abMode !== 'budget'){ abMode = 'budget'; renderAarsbudget(); }
   const el = abBody.querySelector('.ab-addinput[data-kind="' + kind + '"]');
   if(el){ el.scrollIntoView({block:'center', behavior:'smooth'}); el.focus({preventScroll:true}); }
@@ -3383,6 +3526,290 @@ document.getElementById('abNotice').addEventListener('click', e => {
   if(go === 'income' || go === 'expense') abFocusAdd(go);
   else if(go === 'copy') document.getElementById('abCopyPrev').click();
   else if(go === 'actual') document.getElementById('abFromActual').click();
+});
+
+/* ---------- Årsbudget: kortvisning (ét kort pr. gruppe) ---------- */
+function abGroupsOf(ls){
+  const order = [], map = {};
+  ls.forEach(l => { const g = l.group || 'Diverse'; if(!map[g]){ map[g] = []; order.push(g); } map[g].push(l); });
+  return order.map(g => ({name: g, lines: map[g]}));
+}
+function abIsSingle(g){
+  const one = g.lines[0];
+  if(g.lines.length > 1 || one.explicitGroup) return false;
+  const gl = String(one.group || '').trim().toLowerCase();
+  return ['indtægter', 'diverse'].includes(gl) || gl === String(one.name || '').trim().toLowerCase();
+}
+let abOpenCards = new Set();
+try{ abOpenCards = new Set(JSON.parse(localStorage.getItem('budget.ab.open') || '[]')); }catch(e){}
+function abSaveOpen(){ try{ localStorage.setItem('budget.ab.open', JSON.stringify([...abOpenCards])); }catch(e){} }
+const abOpenGrids = new Set(); // linjer hvor månedsgrid'et er foldet ud
+
+function abcSum(arr, n){ let s = 0; for(let i = 0; i < (n == null ? arr.length : n); i++) s += (+arr[i] || 0); return s; }
+function abcBarColor(kind, bp, ap){
+  if(kind === 'income') return ap >= bp ? 'var(--positive)' : 'var(--accent2)';
+  if(ap > bp) return 'var(--negative)';
+  return bp > 0 && ap / bp > .8 ? '#D9A94A' : 'var(--positive)';
+}
+function abcBarHTML(kind, bp, ap, label){
+  if(!(bp > 0 || ap > 0)) return '';
+  const pct = bp > 0 ? ap / bp : 9.99;
+  const over = kind === 'expense' && ap > bp;
+  return `<div class="abc-prog"><div class="abc-proginfo"><span>${label}</span><span class="${over ? 'amt-neg' : ''}">${bp > 0 ? Math.round(pct * 100) + ' %' : 'ikke budgetteret'}</span></div><div class="abc-bar"><i style="width:${Math.min(100, pct * 100).toFixed(1)}%;background:${abcBarColor(kind, bp, ap)}"></i></div></div>`;
+}
+
+function abcLineHTML(l, x, nameless){
+  const b = l.months.map(v => +v || 0), a = x.actual[l.id] || Array(12).fill(0);
+  const month = x.m >= 0, tot = abcSum(b);
+  const uniform = b.every(v => v === b[0]);
+  const val = month ? fmtInput(b[x.m]) : (uniform ? fmtInput(b[0]) : '');
+  const ph = month ? '0' : (uniform ? '0' : 'Ø ' + fmtN(tot / 12));
+  const f = month ? 'month' : 'avg';
+  const lab = month ? BUDGET_MONTHS[x.m] : 'pr. md.';
+  const bp = month ? b[x.m] : abcSum(b, x.elapsed), ap = month ? a[x.m] : abcSum(a, x.elapsed);
+  const bar = x.showAct ? abcBarHTML(l.kind, bp, ap, month ? 'Faktisk ' + fmtN(ap) + ' kr.' : 'Hidtil ' + fmtN(ap) + ' af ' + fmtN(bp) + ' kr.') : '';
+  const open = abOpenGrids.has(l.id);
+  const grid = open ? `<div class="abc-months">${b.map((v, i) => { const s = fmtInput(v); return `<label class="abc-mc${i === x.m ? ' cur' : ''}"><span>${BUDGET_MONTHS[i]}</span><input type="text" inputmode="decimal" autocomplete="off" class="abc-m" data-line="${l.id}" data-f="mcell" data-m="${i}" value="${s}" data-orig="${s}" placeholder="0" aria-label="${escAttr(l.name)} ${BUDGET_MONTHS[i]}"></label>`; }).join('')}</div>` : '';
+  return `<div class="abc-line${nameless ? ' nameless' : ''}" data-id="${l.id}">
+    <div class="abc-line-top">
+      <div class="abc-nm"><span class="abc-name" title="${escAttr(l.name)}">${escAttr(l.name)}${l.fast ? ' <span class="abc-fast" title="Fast udgift">fast</span>' : ''}</span><input type="text" class="abc-note" data-line="${l.id}" data-f="note" value="${escAttr(l.note)}" placeholder="Betaling / note" aria-label="Note for ${escAttr(l.name)}"></div>
+      <label class="abc-amtbox"><span>${lab}</span><span class="abc-inwrap"><input type="text" inputmode="decimal" autocomplete="off" class="abc-amt" data-line="${l.id}" data-f="${f}"${month ? ' data-m="' + x.m + '"' : ''} value="${val}" data-orig="${val}" placeholder="${ph}" aria-label="${escAttr(l.name)} ${lab}"><em>kr.</em></span></label>
+    </div>
+    <div class="abc-line-meta"><span>${month ? '' : fmtN(tot) + ' kr. i året' + (uniform ? '' : ' · <b class="abc-var">varierer</b>')}</span>
+      <span class="abc-acts"><button type="button" class="abc-lnk" data-act="grid" data-id="${l.id}" aria-expanded="${open}">Måneder ${open ? '▴' : '▾'}</button><button type="button" class="abc-lnk" data-act="fill" data-id="${l.id}" title="Udfyld flere måneder på én gang">Udfyld</button><button type="button" class="icon-btn" data-act="edit" data-id="${l.id}" title="Redigér navn, gruppe og stikord" aria-label="Redigér ${escAttr(l.name)}">✎</button><button type="button" class="icon-btn" data-act="del" data-id="${l.id}" title="Slet linje" aria-label="Slet ${escAttr(l.name)}">×</button></span></div>
+    ${bar}${grid}
+  </div>`;
+}
+
+function abcCardHTML(g, kind, x){
+  const single = abIsSingle(g);
+  const key = kind + ':' + g.name;
+  const open = single || abOpenCards.has(key);
+  const color = abColorFor(g.name, g.lines);
+  const B = g.lines.map(l => l.months.map(v => +v || 0));
+  const gb = Array(12).fill(0), ga = Array(12).fill(0);
+  g.lines.forEach((l, i) => { const a = x.actual[l.id] || []; for(let k = 0; k < 12; k++){ gb[k] += B[i][k]; ga[k] += (+a[k] || 0); } });
+  const month = x.m >= 0, tot = abcSum(gb);
+  const main = month ? gb[x.m] : tot;
+  const sub = month ? (x.showAct ? 'Faktisk ' + fmtN(ga[x.m]) + ' kr.' : BUDGET_MONTHS[x.m]) : fmtN(tot / 12) + ' kr. pr. md.';
+  const bp = month ? gb[x.m] : abcSum(gb, x.elapsed), ap = month ? ga[x.m] : abcSum(ga, x.elapsed);
+  const uniform = gb.every(v => v === gb[0]);
+  const spark = !month && !uniform && gb.some(v => Math.round(v)) ? sparkSvg(gb) : '';
+  const bar = x.showAct ? abcBarHTML(kind, bp, ap, month ? 'Faktisk ' + fmtN(ap) + ' af ' + fmtN(bp) + ' kr.' : 'Hidtil ' + fmtN(ap) + ' af ' + fmtN(bp) + ' kr.') : '';
+  const head = single
+    ? `<div class="abc-head static">`
+    : `<div class="abc-head" role="button" tabindex="0" aria-expanded="${open}" data-gkey="${escAttr(key)}">`;
+  return `<section class="abc-card${open ? ' open' : ''}${single ? ' single' : ''}" style="--gc:${color}" data-gkey="${escAttr(key)}">
+    ${head}<span class="abc-dot"></span>
+      <div class="abc-title"><b>${escAttr(g.name)}</b><small>${g.lines.length === 1 ? 'én linje' : g.lines.length + ' linjer'}</small></div>
+      <div class="abc-spark">${spark}</div>
+      <div class="abc-sum"><b class="${kind === 'income' ? 'amt-pos' : ''}">${fmtN(main)} kr.</b><small>${sub}</small></div>
+      ${single ? '' : `<span class="abc-chev">${open ? '▾' : '▸'}</span>`}
+    </div>
+    ${bar && !open ? `<div class="abc-gbar">${bar}</div>` : ''}
+    ${open ? `<div class="abc-body">${g.lines.map(l => abcLineHTML(l, x, single)).join('')}</div>` : ''}
+  </section>`;
+}
+
+function abcUnbHTML(rows, kind, x){
+  if(!x.showAct) return '';
+  const val = r => x.m >= 0 ? (+r.months[x.m] || 0) : abcSum(r.months, x.elapsed);
+  const list = rows.map(r => ({label: r.label, v: val(r)})).filter(r => Math.round(r.v));
+  if(!list.length) return '';
+  const sum = list.reduce((s, r) => s + r.v, 0);
+  return `<section class="abc-card abc-unb open single" style="--gc:#9A958A">
+    <div class="abc-head static"><span class="abc-dot"></span><div class="abc-title"><b>Ikke budgetteret</b><small>uden for budgetlinjerne</small></div><div class="abc-spark"></div><div class="abc-sum"><b>${fmtN(sum)} kr.</b><small>${x.m >= 0 ? BUDGET_MONTHS[x.m] : 'hidtil i år'}</small></div></div>
+    <div class="abc-body">${list.map(r => `<div class="abc-unbrow"><span>${escAttr(r.label)}</span><b>${fmtN(r.v)} kr.</b></div>`).join('')}</div>
+  </section>`;
+}
+
+function renderAbCards(c){
+  const root = document.getElementById('abCardsView');
+  if(!root) return;
+  const m = abMonth;
+  const x = {m, actual: c.actual, elapsed: c.elapsed, showAct: m >= 0 ? m < c.elapsed : c.elapsed > 0};
+  // Månedsvælger
+  root.querySelectorAll('#abMonthSeg button').forEach(b => {
+    const on = +b.dataset.m === m;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  setText('abcHint', m >= 0
+    ? 'Du ser og redigerer budgettet for ' + BUDGET_MONTHS[m] + ' ' + c.year + '. Skift til "Hele året" for at sætte alle måneder på én gang.'
+    : 'Skriv et beløb pr. måned — det gælder alle 12 måneder. Åbn "Måneder" på en linje for at tilpasse enkelte måneder.');
+  const inc = c.lines.filter(l => l.kind === 'income'), exp = c.lines.filter(l => l.kind === 'expense');
+  const per = ls => ls.reduce((s, l) => s + (m >= 0 ? (+l.months[m] || 0) : abcSum(l.months)), 0);
+  setText('abcIncSum', fmtN(per(inc)) + ' kr.' + (m >= 0 ? '' : ' i året'));
+  setText('abcExpSum', fmtN(per(exp)) + ' kr.' + (m >= 0 ? '' : ' i året'));
+
+  // Husk hvad der er i fokus og hvad der er skrevet, så en gentegning aldrig afbryder indtastning
+  const act = document.activeElement;
+  let keep = null;
+  if(act && root.contains(act) && act.dataset && act.dataset.line && act.dataset.f){
+    keep = {sel: '[data-line="' + act.dataset.line + '"][data-f="' + act.dataset.f + '"]' + (act.dataset.m != null ? '[data-m="' + act.dataset.m + '"]' : ''), val: act.value,
+      s: act.selectionStart, e: act.selectionEnd, y: window.scrollY};
+  } else if(act && root.contains(act) && act.dataset && act.dataset.gkey){
+    keep = {head: act.dataset.gkey};
+  }
+  const gi = document.getElementById('abcIncGrid'), ge = document.getElementById('abcExpGrid');
+  const hi = abGroupsOf(inc).map(g => abcCardHTML(g, 'income', x)).join('') + abcUnbHTML(c.unbudgetedIncome, 'income', x);
+  const he = abGroupsOf(exp).map(g => abcCardHTML(g, 'expense', x)).join('') + abcUnbHTML(c.unbudgetedExpense, 'expense', x);
+  const empty = k => `<div class="abc-empty">Ingen ${k === 'income' ? 'indtægter' : 'udgifter'} endnu — tilføj den første nedenfor.</div>`;
+  const hi2 = hi || empty('income'), he2 = he || empty('expense');
+  if(gi.dataset.h !== hi2){ gi.innerHTML = hi2; gi.dataset.h = hi2; }
+  if(ge.dataset.h !== he2){ ge.innerHTML = he2; ge.dataset.h = he2; }
+  if(keep){
+    let el = null;
+    if(keep.sel) el = root.querySelector(keep.sel);
+    else if(keep.head) el = [...root.querySelectorAll('.abc-head[data-gkey]')].find(h => h.dataset.gkey === keep.head);
+    if(el && document.activeElement !== el){
+      if(keep.sel && keep.val != null) el.value = keep.val;
+      abcRestoring = true;
+      el.focus({preventScroll: true});
+      abcRestoring = false;
+      if(keep.sel && el.setSelectionRange && keep.s != null) try{ el.setSelectionRange(keep.s, keep.e); }catch(err){}
+    }
+  }
+  abRefreshAddGroups();
+}
+
+const abCards = document.getElementById('abCardsView');
+let abcSnap = null;
+function abcApply(el, live){
+  const line = abLineById(el.dataset.line);
+  if(!line) return false;
+  const f = el.dataset.f;
+  if(f === 'note'){
+    if(live) return false;
+    const v = el.value.trim();
+    if(v === (line.note || '')) return false;
+    line.note = v; return true;
+  }
+  if(f !== 'month' && f !== 'mcell') return false;
+  const raw = el.value.trim();
+  const v = raw === '' ? 0 : parseDK(raw);
+  if(v === null){ el.classList.add('ab-bad'); return false; }
+  el.classList.remove('ab-bad');
+  const mi = +el.dataset.m;
+  if(line.months[mi] === v) return false;
+  line.months[mi] = v; return true;
+}
+function abcReformat(el){
+  const line = abLineById(el.dataset.line);
+  if(!line) return;
+  const f = el.dataset.f;
+  let s;
+  if(f === 'note') return;
+  if(f === 'avg'){ const b = line.months.map(v => +v || 0); s = b.every(v => v === b[0]) ? fmtInput(b[0]) : ''; }
+  else s = fmtInput(line.months[+el.dataset.m]);
+  el.value = s; el.dataset.orig = s; el.classList.remove('ab-bad');
+}
+function abcCommitAvg(el){
+  const line = abLineById(el.dataset.line);
+  if(!line) return false;
+  const raw = el.value.trim();
+  if(raw === (el.dataset.orig || '')) return false;
+  const v = raw === '' ? 0 : parseDK(raw);
+  if(v === null){ el.classList.add('ab-bad'); return false; }
+  el.classList.remove('ab-bad');
+  const before = abFillRange(line, 0, 11, v);
+  if(!before.some((q, i) => q !== line.months[i])){ abcReformat(el); return false; }
+  abUndoable(line, before, 'Sat til ' + fmtN(v) + ' kr. pr. måned ✓');
+  return true;
+}
+function abcTarget(el, d){
+  const list = [...abCards.querySelectorAll('input[data-line][data-f="' + el.dataset.f + '"]')].filter(abVisible);
+  const t = list[list.indexOf(el) + d];
+  return t ? {line: t.dataset.line, f: t.dataset.f, m: t.dataset.m} : null;
+}
+function abcFocus(t){
+  if(!t) return false;
+  const el = abCards.querySelector('input[data-line="' + t.line + '"][data-f="' + t.f + '"]' + (t.m != null ? '[data-m="' + t.m + '"]' : ''));
+  if(!el) return false;
+  el.focus(); el.select && el.select();
+  return true;
+}
+abCards.addEventListener('focusin', e => {
+  const el = e.target;
+  if(abcRestoring) return;
+  if(!el.dataset || !el.dataset.line || !el.dataset.f) return;
+  const line = abLineById(el.dataset.line);
+  if(line) abcSnap = {id: line.id, months: line.months.slice(), note: line.note || ''};
+  if(el.classList.contains('abc-amt') || el.classList.contains('abc-m')){ el.select(); el.dataset.sel = '1'; setTimeout(() => { delete el.dataset.sel; }, 400); }
+});
+abCards.addEventListener('mouseup', e => { const el = e.target; if(el.dataset && el.dataset.sel){ delete el.dataset.sel; e.preventDefault(); } });
+abCards.addEventListener('input', e => {
+  const el = e.target;
+  if(!el.dataset || !el.dataset.line) return;
+  if(abcApply(el, true)){ renderAarsbudget(); abAfterEdit(); }
+});
+abCards.addEventListener('change', e => {
+  const el = e.target;
+  if(el.classList && el.classList.contains('ab-addgroup')){
+    const ng = el.parentNode.querySelector('.ab-addnewgroup');
+    ng.style.display = el.value === '__new__' ? '' : 'none';
+    if(el.value === '__new__') ng.focus();
+    return;
+  }
+  if(!el.dataset || !el.dataset.line || !el.dataset.f) return;
+  if(el.dataset.f === 'avg'){ abcCommitAvg(el); return; }
+  if(abcApply(el, false)){ renderAarsbudget(); abAfterEdit(); }
+});
+abCards.addEventListener('focusout', e => {
+  const el = e.target;
+  if(el.dataset && el.dataset.line && el.dataset.f) abcReformat(el);
+});
+abCards.addEventListener('keydown', e => {
+  const el = e.target;
+  if(el.classList.contains('ab-addinput')){
+    if(e.key === 'Enter'){ e.preventDefault(); abSubmitAdd(el.dataset.kind, abCards); }
+    else if(e.key === 'Escape'){ el.closest('.ab-addform').querySelectorAll('input').forEach(i => i.value = ''); el.blur(); }
+    return;
+  }
+  if((e.key === 'Enter' || e.key === ' ') && el.classList.contains('abc-head') && el.dataset.gkey){ e.preventDefault(); abcToggle(el.dataset.gkey); return; }
+  if(!el.dataset || !el.dataset.line || !el.dataset.f) return;
+  const numeric = el.dataset.f !== 'note';
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    const tgt = abcTarget(el, e.shiftKey ? -1 : 1);
+    if(el.dataset.f === 'avg') abcCommitAvg(el); else if(abcApply(el, false)){ renderAarsbudget(); abAfterEdit(); }
+    abcFocus(tgt);
+    return;
+  }
+  if(numeric && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && el.dataset.f !== 'mcell'){ e.preventDefault(); abcFocus(abcTarget(el, e.key === 'ArrowDown' ? 1 : -1)); return; }
+  if(e.key === 'Escape' && abcSnap && abcSnap.id === el.dataset.line){
+    const line = abLineById(abcSnap.id);
+    if(line){ line.months = abcSnap.months.slice(); line.note = abcSnap.note; renderAarsbudget(); abcReformat(el); if(!numeric) el.value = line.note; abAfterEdit(); }
+    el.blur();
+  }
+});
+function abcToggle(key){
+  if(abOpenCards.has(key)) abOpenCards.delete(key); else abOpenCards.add(key);
+  abSaveOpen();
+  renderAarsbudget();
+}
+abCards.addEventListener('click', e => {
+  const seg = e.target.closest('#abMonthSeg button');
+  if(seg){ abMonth = +seg.dataset.m; renderAarsbudget(); return; }
+  const ab = e.target.closest('.ab-addbtn');
+  if(ab){ abSubmitAdd(ab.dataset.kind, abCards); return; }
+  const b = e.target.closest('button[data-act]');
+  if(b){
+    if(b.dataset.act === 'edit') openAbLineModal(null, b.dataset.id);
+    else if(b.dataset.act === 'del') deleteBudgetLine(b.dataset.id);
+    else if(b.dataset.act === 'fill') abOpenFill(b.dataset.id, b);
+    else if(b.dataset.act === 'grid'){ if(abOpenGrids.has(b.dataset.id)) abOpenGrids.delete(b.dataset.id); else abOpenGrids.add(b.dataset.id); renderAarsbudget(); }
+    return;
+  }
+  const h = e.target.closest('.abc-head[data-gkey]');
+  if(h) abcToggle(h.dataset.gkey);
+});
+document.getElementById('abViewSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-view]');
+  if(!b) return;
+  abView = b.dataset.view;
+  try{ localStorage.setItem('budget.ab.view', abView); }catch(err){}
+  renderAarsbudget();
 });
 
 /* ---------- Person tab templates ---------- */
