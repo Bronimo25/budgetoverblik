@@ -628,7 +628,7 @@
     #sidebar .tabnav button:hover{background:color-mix(in srgb,var(--accent-soft) 70%,transparent);color:var(--ink);}
     #sidebar .tabnav button.active{background:var(--accent-soft);color:var(--accent-hover);font-weight:600;box-shadow:inset 3px 0 0 var(--accent);}
     :root[data-theme="dark"] #sidebar .tabnav button.active{color:var(--accent);}
-    #sidebar .tabnav .pdot{width:9px;height:9px;margin:0 5px;}
+    #sidebar .tabnav .pdot{width:14px;height:14px;margin:0 2px;}
     #sidebar .tabnav .pavatar{display:none;}
     #sidebar .nav-sep{width:auto;height:auto;background:none;margin:.95rem 0 .3rem;padding:0 .75rem;align-self:stretch;font-size:.66rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);opacity:.85;}
     #sidebar .nav-sep::before{content:attr(data-label);}
@@ -647,7 +647,7 @@
     html.sb-collapsed #sidebar .title-block div:last-child{display:none;}
     html.sb-collapsed #sidebar .tabnav button{font-size:0;gap:0;justify-content:center;padding:.65rem 0;width:48px;}
     html.sb-collapsed #sidebar .tabnav button .pdot{display:none;}
-    html.sb-collapsed #sidebar .tabnav .pavatar{display:flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;color:#fff;font-size:.72rem;font-weight:700;}
+    html.sb-collapsed #sidebar .tabnav .pavatar{display:flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;}
     html.sb-collapsed #sidebar .tabnav .ni{margin:0;}
     html.sb-collapsed #sidebar .nav-sep{margin:.55rem 0;height:1px;padding:0;background:var(--line);width:34px;align-self:center;}
     html.sb-collapsed #sidebar .nav-sep::before{content:none;}
@@ -1719,6 +1719,13 @@ function slugifyPersonName(name){
     .normalize('NFD').replace(/[̀-ͯ]/g,'')
     .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
   return base || 'person';
+}
+// Tekstfarve der kan læses oven på en personfarve (mørk tekst på lyse farver)
+function readableInk(hex){
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+  if(!m) return '#fff';
+  const n = parseInt(m[1], 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '#2B2926' : '#fff';
 }
 function rebuildPeopleDerived(){
   PEOPLE = people.map(p => p.name);
@@ -4277,7 +4284,7 @@ function buildPersonNav(){
     const btn = document.createElement('button');
     btn.className = 'person-tab-btn';
     btn.dataset.tab = slug;
-    btn.innerHTML = '<span class="pdot" style="background:'+p.color+'"></span><span class="pavatar" style="background:'+p.color+'">'+escAttr(String(p.name).charAt(0).toUpperCase())+'</span>'+p.name;
+    btn.innerHTML = '<span class="pdot" style="background:'+p.color+'"></span><span class="pavatar" style="background:'+p.color+';color:'+readableInk(p.color)+'">'+escAttr(String(p.name).charAt(0).toUpperCase())+'</span>'+p.name;
     anchor.after(btn);
     anchor = btn;
   });
@@ -4620,7 +4627,7 @@ function renderTable(prefix, txList, person, amountFn){
     } else if(showBulk){
       const amtClass = t.amount >= 0 ? 'amt-pos' : 'amt-neg';
       const amtStr = (t.amount >= 0 ? '+' : '-') + fmt(Math.abs(t.amount));
-      const badges = t.assignments.map(a => `<span class="pbadge" title="${a.person}${t.assignments.length>1 ? ' · '+fmt(Math.abs(a.amount)) : ''}"><span class="pav" style="background:${PEOPLE_COLORS[a.person]}">${String(a.person).charAt(0).toUpperCase()}</span>${t.assignments.length>1 ? '<small>'+fmt(Math.abs(a.amount))+'</small>' : ''}</span>`).join('');
+      const badges = t.assignments.map(a => `<span class="pbadge" title="${a.person}${t.assignments.length>1 ? ' · '+fmt(Math.abs(a.amount)) : ''}"><span class="pav" style="background:${PEOPLE_COLORS[a.person]};color:${readableInk(PEOPLE_COLORS[a.person])}">${String(a.person).charAt(0).toUpperCase()}</span>${t.assignments.length>1 ? '<small>'+fmt(Math.abs(a.amount))+'</small>' : ''}</span>`).join('');
       const checked = selSet(prefix).has(t.id) ? 'checked' : '';
       return `<tr${extraAttrs}>
         <td class="tx-select-cell" data-label=""><input type="checkbox" class="txSelect" data-id="${t.id}" ${checked}></td>
@@ -4646,7 +4653,7 @@ function renderTable(prefix, txList, person, amountFn){
     } else {
       const amtClass = t.amount >= 0 ? 'amt-pos' : 'amt-neg';
       const amtStr = (t.amount >= 0 ? '+' : '-') + fmt(Math.abs(t.amount));
-      const badges = t.assignments.map(a => `<span class="pbadge" title="${a.person}${t.assignments.length>1 ? ' · '+fmt(Math.abs(a.amount)) : ''}"><span class="pav" style="background:${PEOPLE_COLORS[a.person]}">${String(a.person).charAt(0).toUpperCase()}</span>${t.assignments.length>1 ? '<small>'+fmt(Math.abs(a.amount))+'</small>' : ''}</span>`).join('');
+      const badges = t.assignments.map(a => `<span class="pbadge" title="${a.person}${t.assignments.length>1 ? ' · '+fmt(Math.abs(a.amount)) : ''}"><span class="pav" style="background:${PEOPLE_COLORS[a.person]};color:${readableInk(PEOPLE_COLORS[a.person])}">${String(a.person).charAt(0).toUpperCase()}</span>${t.assignments.length>1 ? '<small>'+fmt(Math.abs(a.amount))+'</small>' : ''}</span>`).join('');
       return `<tr${extraAttrs}><td data-label="Dato">${dateStr}</td><td class="desc" data-label="Tekst">${t.desc}${fixedMark}${accountNote}</td><td class="note-cell" data-label="Note">${noteVal}</td><td data-label="Person(er)">${badges}</td><td data-label="Kategori">${catTag}</td><td style="text-align:right;" class="${amtClass}" data-label="Beløb">${amtStr}</td><td data-label="">${editBtn}</td>${reviewedCell}</tr>`;
     }
   };
