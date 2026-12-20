@@ -242,8 +242,7 @@
   .ab-progress .ab-pct{color:var(--muted);font-size:.76rem;margin-left:.35rem;}
 
   .ab-scroll{background:var(--bg-alt);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:auto;overscroll-behavior:contain;}
-  @media (min-width:900px){ .ab-scroll{max-height:calc(100vh - 150px);} }
-  table.ab-table{width:100%;min-width:1360px;border-collapse:separate;border-spacing:0;font-size:.82rem;font-variant-numeric:tabular-nums;}
+    table.ab-table{width:100%;min-width:1360px;border-collapse:separate;border-spacing:0;font-size:.82rem;font-variant-numeric:tabular-nums;}
   .ab-table th, .ab-table td{padding:.3rem .5rem;border-bottom:1px solid var(--line);white-space:nowrap;font-family:'Inter', sans-serif;}
   .ab-table thead th{position:sticky;top:0;z-index:3;text-align:right;font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;background:var(--bg-alt);padding:.55rem .5rem;}
   .ab-table thead th:first-child{left:0;z-index:5;text-align:left;}
@@ -279,7 +278,7 @@
 
   /* Brede skærme: hele matrixen passer uden sidelæns scroll */
   @media (min-width:1280px){
-    .ab-scroll{overflow-x:hidden;}
+    .ab-scroll{overflow-x:clip;overflow-y:visible;}
     table.ab-table{min-width:0;table-layout:fixed;}
     .ab-table th, .ab-table td{padding:.3rem .25rem;}
     .ab-table thead th:first-child, .ab-table td.ab-name{width:clamp(220px,17vw,300px);min-width:0;max-width:none;padding-left:.6rem;}
