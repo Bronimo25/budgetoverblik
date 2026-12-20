@@ -691,6 +691,71 @@
   .tc-pct{font-size:.72rem;color:var(--muted);margin-top:.4rem;}
   #fuMatrixBody td{white-space:nowrap;font-size:.76rem;padding-left:.35rem;padding-right:.35rem;}
   .matrix-scroll table th{white-space:nowrap;padding-left:.35rem;padding-right:.35rem;}
+
+  /* ==== Tabeller: rolig posteringsliste ==== */
+  .table-card{overflow:clip;overflow-x:auto;}
+  .table-card thead th{background:var(--bg-alt);}
+  tbody[id^="txBody"] td:first-child + td, tbody[id^="txBody"] td[data-label="Dato"]{color:var(--muted);font-size:.8rem;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  tbody[id^="txBody"] td.desc{font-weight:500;}
+  tbody[id^="txBody"] td.amt-neg{color:var(--ink);font-weight:500;}
+  tbody[id^="txBody"] td.amt-pos{color:var(--positive);font-weight:600;}
+  tbody[id^="txBody"] td.amt-pos, tbody[id^="txBody"] td.amt-neg{font-variant-numeric:tabular-nums;}
+  /* Kategori som pille */
+  select.inline-edit.cat-edit{appearance:none;-webkit-appearance:none;background-image:none;border-radius:999px;padding:.22rem .8rem;font-size:.74rem;font-weight:600;border-color:transparent !important;text-align:center;text-align-last:center;cursor:pointer;width:auto;min-width:0;max-width:210px;transition:box-shadow .12s ease,filter .12s ease;}
+  select.inline-edit.cat-edit:hover{filter:brightness(.97);box-shadow:0 0 0 2px color-mix(in srgb,currentColor 25%,transparent);}
+  td select.cat-edit{min-width:0;width:auto;}
+  /* Personer som cirkler */
+  .pbadge{display:inline-flex;align-items:center;gap:.3rem;padding:0;background:none !important;color:var(--ink) !important;margin:0 .35rem 0 0;}
+  .pbadge .pav{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:.7rem;font-weight:700;box-shadow:0 0 0 2px var(--bg-alt);}
+  .pbadge small{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums;}
+  /* Note: kun synlig ved hover/fokus når tom */
+  td.note-cell .inline-edit.note-edit{background:transparent;border-color:transparent;resize:none;}
+  td.note-cell .inline-edit.note-edit::placeholder{color:transparent;}
+  td.note-cell .inline-edit.note-edit:hover::placeholder{color:var(--muted);opacity:.7;}
+  td.note-cell .inline-edit.note-edit:hover{border-color:var(--line);background:var(--bg);}
+  td.note-cell .inline-edit.note-edit:focus{border-color:var(--accent);background:var(--bg);}
+  /* Handlinger vises ved hover */
+  @media (hover:hover){
+    tbody[id^="txBody"] tr.tx-row .icon-btn, tbody[id^="txBody"] tr:not(.month-header-row) .icon-btn{opacity:0;transition:opacity .12s ease;}
+    tbody[id^="txBody"] tr:hover .icon-btn, tbody[id^="txBody"] .icon-btn:focus-visible{opacity:1;}
+  }
+  tbody[id^="txBody"] tr:not(.month-header-row):hover td{background:color-mix(in srgb,var(--accent-soft) 35%,transparent);}
+  tbody[id^="txBody"] tr:has(.txSelect:checked) td{background:color-mix(in srgb,var(--accent-soft) 70%,transparent);}
+  tbody[id^="txBody"] td{padding-top:.55rem;padding-bottom:.55rem;}
+  /* Månedsoverskrift */
+  tr.month-header-row td{background:color-mix(in srgb,var(--accent-soft) 28%,var(--bg));}
+  .month-toggle{display:flex;align-items:center;gap:.6rem;width:100%;}
+  .mh-bars{display:inline-flex;flex-direction:column;gap:3px;width:90px;margin-left:auto;flex-shrink:0;}
+  .mh-bars i{display:block;height:5px;border-radius:999px;}
+  .mh-in{background:var(--positive);opacity:.75;}
+  .mh-ex{background:var(--negative);opacity:.75;}
+  .month-toggle .month-toggle-meta{margin-left:.4rem;}
+  @media (max-width:720px){ .mh-bars{display:none;} }
+
+  /* ==== Tabeller: matricer og små tabeller ==== */
+  td.heat{background:color-mix(in srgb,var(--hc,var(--accent)) calc(var(--hv,0) * 16%),transparent);transition:background .2s ease;}
+  .ab-table td.num.amt-pos{background:color-mix(in srgb,var(--positive) 14%,transparent);border-radius:6px;}
+  .ab-table td.num.amt-neg{background:color-mix(in srgb,var(--negative) 14%,transparent);border-radius:6px;}
+  .ab-table td.ab-tot{background:color-mix(in srgb,var(--accent-soft) 40%,transparent);border-left:1px solid var(--line);font-weight:600;}
+  .ab-table td.ab-tot + td.ab-tot{border-left:none;}
+  .ab-table td.ab-tot .ab-input{font-weight:600;}
+  .ab-table thead th:nth-last-child(-n+2){background:color-mix(in srgb,var(--accent-soft) 40%,var(--bg-alt));}
+  td.ab-spk{padding:.2rem .5rem;vertical-align:middle;}
+  td.ab-spk .spark{display:block;width:100%;height:22px;margin:0;color:var(--accent);}
+  .ab-total td.ab-spk .spark{color:var(--ink);opacity:.7;}
+  td.bar-cell{background:linear-gradient(90deg,transparent calc(100% - var(--bw,0%)),color-mix(in srgb,var(--bc,var(--accent)) 16%,transparent) calc(100% - var(--bw,0%)));background-clip:padding-box;font-variant-numeric:tabular-nums;}
+  .table-card tbody tr:not(.month-header-row):hover td.bar-cell{background:linear-gradient(90deg,transparent calc(100% - var(--bw,0%)),color-mix(in srgb,var(--bc,var(--accent)) 30%,transparent) calc(100% - var(--bw,0%)));}
+  .table-card tbody tr{transition:background .12s ease;}
+
+  @media (min-width:1280px){
+    .ab-table thead th:first-child, .ab-table td.ab-name{width:clamp(150px,calc((100vw - var(--sbw,0px)) * .135),270px);}
+    .ab-table thead th:nth-child(2), .ab-table td.ab-note{width:84px;}
+    .ab-table thead th:nth-last-child(-n+2){width:84px;}
+    .ab-table .ab-input.ab-sum{width:100%;min-width:0;}
+    .ab-table td.num{font-size:.78rem;padding-left:.1rem;padding-right:.1rem;}
+    .ab-table .ab-input{padding:.2rem .15rem;font-size:.78rem;}
+    .ab-table td.ab-note .ab-noteinput{font-size:.72rem;}
+  }
 </style>
 </head>
 <body>
@@ -2082,11 +2147,14 @@ function renderFasteUdgifter(){
         const catTotals = Array(12).fill(0);
         Object.values(groups[cat]).forEach(arr => arr.forEach((v,i) => catTotals[i] += v));
         const catSum = catTotals.reduce((a,b)=>a+b,0);
-        rows += `<tr style="font-weight:600;background:${catColor}14;"><td><span class="tag" style="background:${catColor}26;color:${catColor}">${cat}</span></td>${catTotals.map(v=>`<td>${v?fmt(v):'–'}</td>`).join('')}<td style="text-align:right;">${fmt(catSum)}</td></tr>`;
+        const catMax = Math.max(1, ...catTotals);
+        const hs = (v, mx) => v ? ` class="heat" style="--hv:${(v / mx).toFixed(2)};--hc:var(--negative)"` : '';
+        rows += `<tr style="font-weight:600;background:${catColor}14;"><td><span class="tag" style="background:${catColor}26;color:${catColor}">${cat}</span></td>${catTotals.map(v=>`<td${hs(v, catMax)}>${v?fmt(v):'–'}</td>`).join('')}<td style="text-align:right;">${fmt(catSum)}</td></tr>`;
         Object.keys(groups[cat]).sort().forEach(desc => {
           const arr = groups[cat][desc];
           const rowSum = arr.reduce((a,b)=>a+b,0);
-          rows += `<tr><td class="desc" style="padding-left:1.5rem;">${desc}</td>${arr.map(v=>`<td>${v?fmt(v):'–'}</td>`).join('')}<td style="text-align:right;">${fmt(rowSum)}</td></tr>`;
+          const rMax = Math.max(1, ...arr) * 1.6;
+          rows += `<tr><td class="desc" style="padding-left:1.5rem;">${desc}</td>${arr.map(v=>`<td${hs(v, rMax)}>${v?fmt(v):'–'}</td>`).join('')}<td style="text-align:right;">${fmt(rowSum)}</td></tr>`;
         });
       });
       matrixBody.innerHTML = rows;
@@ -2134,7 +2202,7 @@ function renderYearOverview(){
       catBody.innerHTML = cats.map(cat => {
         const color = (categories.find(c=>c.name===cat)||{}).color || '#A6A196';
         const pct = netExpenseTotal > 0 ? Math.round(sums[cat]/netExpenseTotal*100) : 0;
-        return `<tr><td data-label=""><span class="tag" style="background:${color}26;color:${color}">${cat}</span></td><td data-label="Beløb" style="text-align:right;">${fmt(sums[cat])}</td><td data-label="Andel" style="text-align:right;">${pct}%</td></tr>`;
+        return `<tr><td data-label=""><span class="tag" style="background:${color}26;color:${color}">${cat}</span></td><td data-label="Beløb" class="bar-cell" style="text-align:right;--bw:${pct}%;--bc:${color}">${fmt(sums[cat])}</td><td data-label="Andel" style="text-align:right;">${pct}%</td></tr>`;
       }).join('');
     }
   }
@@ -2144,13 +2212,18 @@ function renderYearOverview(){
   const monthBody = document.getElementById('yoMonthBody');
   const monthlyNet = []; // alle 12 måneder (også tomme, som 0) — bruges til den kumulerede saldo-graf herunder
   const rows = [];
+  const monthData = [];
   for(let m = 0; m < 12; m++){
     const monthTx = yearTotalsTx.filter(t => bdate(t).getMonth() === m);
     const {income: mi, expense: me} = computeGrossTotals(monthTx);
     const mn = mi - me;
     monthlyNet.push(mn);
     if(!monthTx.length) continue;
-    rows.push(`<tr><td data-label="">${MONTH_NAMES_FULL[m]}</td><td data-label="Indtægter" style="text-align:right;">${fmt(mi)}</td><td data-label="Udgifter" style="text-align:right;">${fmt(me)}</td><td data-label="Netto" style="text-align:right;" class="${mn>=0?'amt-pos':'amt-neg'}">${(mn<0?'-':'')+fmt(Math.abs(mn))}</td></tr>`);
+    monthData.push({m, mi, me, mn});
+  }
+  const ieMax = Math.max(1, ...monthData.map(d => Math.max(d.mi, d.me)));
+  for(const {m, mi, me, mn} of monthData){
+    rows.push(`<tr><td data-label="">${MONTH_NAMES_FULL[m]}</td><td data-label="Indtægter" class="bar-cell" style="text-align:right;--bw:${(mi / ieMax * 100).toFixed(0)}%;--bc:var(--positive)">${fmt(mi)}</td><td data-label="Udgifter" class="bar-cell" style="text-align:right;--bw:${(me / ieMax * 100).toFixed(0)}%;--bc:var(--negative)">${fmt(me)}</td><td data-label="Netto" style="text-align:right;" class="${mn>=0?'amt-pos':'amt-neg'}">${(mn<0?'-':'')+fmt(Math.abs(mn))}</td></tr>`);
   }
   if(monthBody) monthBody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="4" class="empty-note">Ingen data for dette år.</td></tr>';
 
@@ -2536,6 +2609,7 @@ function abPatchBody(body, html){
     for(let j = 0; j < o.cells.length; j++){
       const oc = o.cells[j], nc = n.cells[j];
       if(oc.className !== nc.className) oc.className = nc.className;
+      if(oc.getAttribute('style') !== nc.getAttribute('style')){ if(nc.getAttribute('style')) oc.setAttribute('style', nc.getAttribute('style')); else oc.removeAttribute('style'); }
       const oi = oc.querySelector('input'), ni = nc.querySelector('input');
       if(oi || ni){
         if(!oi || !ni) return false;
@@ -2694,8 +2768,19 @@ function renderAarsbudget(){
   }
 
   // Matrix
+  function abSpark(b, a){
+    if(mode === 'diff') return '';
+    const d = (mode === 'actual' ? a : b).slice(0, mode === 'actual' && elapsed ? Math.max(elapsed, 2) : 12);
+    if(d.length < 2 || d.every(x => !Math.round(x || 0))) return '';
+    return sparkSvg(d.map(x => +x || 0));
+  }
   function cellsFor(b, a, kind, inputLine){
     let tot = 0, html = '';
+    const heatVals = mode === 'budget' ? b : (mode === 'actual' ? a : null);
+    const heatAbs = heatVals ? heatVals.map(x => Math.abs(x || 0)) : [];
+    const heatMax = heatVals ? Math.max(1, ...heatAbs) : 1, heatMin = heatVals ? Math.min(...heatAbs) : 0;
+    const heatRel = m => heatMax - heatMin < 1 ? 0.2 : 0.08 + 0.92 * (heatAbs[m] - heatMin) / (heatMax - heatMin);
+    const heatStyle = m => heatVals && Math.round(heatVals[m] || 0) ? ` style="--hv:${heatRel(m).toFixed(2)};--hc:${kind === 'income' ? 'var(--positive)' : 'var(--negative)'}"` : '';
     for(let m = 0; m < 12; m++){
       let v = null, cls = '';
       if(mode === 'budget') v = b[m];
@@ -2704,10 +2789,10 @@ function renderAarsbudget(){
       if(v !== null) tot += v;
       if(mode === 'budget' && inputLine){
         const s = fmtInput(b[m]);
-        html += `<td class="num"><input type="text" inputmode="decimal" autocomplete="off" class="ab-input" data-line="${inputLine.id}" data-m="${m}" data-col="m${m}" value="${s}" data-orig="${s}" placeholder="0" aria-label="${escAttr(inputLine.name)} – ${BUDGET_MONTHS[m]}"></td>`;
+        html += `<td class="num heat"${heatStyle(m)}><input type="text" inputmode="decimal" autocomplete="off" class="ab-input" data-line="${inputLine.id}" data-m="${m}" data-col="m${m}" value="${s}" data-orig="${s}" placeholder="0" aria-label="${escAttr(inputLine.name)} – ${BUDGET_MONTHS[m]}"></td>`;
       } else {
         const txt = v === null ? '' : (mode === 'diff' ? fmtSigned(v) : (Math.round(v) ? fmtN(v) : '–'));
-        html += `<td class="num ${cls}" title="Budget ${fmtN(b[m])} · Faktisk ${fmtN(a[m])}">${txt}</td>`;
+        html += `<td class="num heat ${cls}"${heatStyle(m)} title="Budget ${fmtN(b[m])} · Faktisk ${fmtN(a[m])}">${txt}</td>`;
       }
     }
     if(mode === 'budget' && inputLine){
@@ -2744,10 +2829,10 @@ function renderAarsbudget(){
     const key = kind + ':' + g.name;
     const collapsed = abCollapsed.has(key);
     const gc = abColorFor(g.name, g.lines);
-    const head = `<tr class="ab-group ab-colored" style="--gc:${gc}" data-gkey="${escAttr(key)}" tabindex="0" role="button" aria-expanded="${collapsed ? 'false' : 'true'}"><td class="ab-name"><span class="ab-chev">${collapsed ? '▸' : '▾'}</span><span class="tag ab-gtag" style="background:${gc}26;color:${gc}">${escAttr(g.name)}</span><span class="ab-count">${g.lines.length}</span></td><td></td>${cellsFor(sumB(g.lines), sumA(g.lines), kind, null)}</tr>`;
+    const head = `<tr class="ab-group ab-colored" style="--gc:${gc}" data-gkey="${escAttr(key)}" tabindex="0" role="button" aria-expanded="${collapsed ? 'false' : 'true'}"><td class="ab-name"><span class="ab-chev">${collapsed ? '▸' : '▾'}</span><span class="tag ab-gtag" style="background:${gc}26;color:${gc}">${escAttr(g.name)}</span><span class="ab-count">${g.lines.length}</span></td><td class="ab-spk">${abSpark(sumB(g.lines), sumA(g.lines))}</td>${cellsFor(sumB(g.lines), sumA(g.lines), kind, null)}</tr>`;
     return head + g.lines.map(l => lineRow(l, true, collapsed)).join('');
   }
-  const totalRow = (label, b, a, kind, cls) => `<tr class="ab-total ${cls || ''}"><td class="ab-name">${label}</td><td></td>${cellsFor(b, a, kind, null)}</tr>`;
+  const totalRow = (label, b, a, kind, cls) => `<tr class="ab-total ${cls || ''}"><td class="ab-name">${label}</td><td class="ab-spk">${abSpark(b, a)}</td>${cellsFor(b, a, kind, null)}</tr>`;
   const sectionRow = label => `<tr class="ab-section"><td class="ab-name">${label}</td><td colspan="15"></td></tr>`;
   const addRow = kind => mode === 'budget'
     ? `<tr class="ab-add"><td class="ab-addcell" colspan="16"><div class="ab-addform" data-kind="${kind}">
@@ -4066,7 +4151,7 @@ function renderTable(prefix, txList, person, amountFn){
         <td class="tx-select-cell" data-label=""><input type="checkbox" class="txSelect" data-id="${t.id}" ${checked}></td>
         <td data-label="Dato">${dateStr}</td>
         <td class="desc" data-label="Tekst"><input type="text" class="inline-edit desc-edit" data-id="${t.id}" value="${escAttr(t.desc)}">${fixedMark}${accountNote}</td>
-        <td class="note-cell" data-label="Note"><textarea class="inline-edit note-edit" data-id="${t.id}" rows="1">${escAttr(noteVal)}</textarea></td>
+        <td class="note-cell" data-label="Note"><textarea class="inline-edit note-edit" data-id="${t.id}" rows="1" placeholder="Tilføj note">${escAttr(noteVal)}</textarea></td>
         <td class="${amtClass}" data-label="Andel">${amtStr}${splitNote}</td>
         <td data-label="Kategori"><select class="inline-edit cat-edit" data-id="${t.id}" style="background:${catColor}26;color:${catColor};border-color:${catColor}66;">${catOptionsSelected(t.category)}</select></td>
         <td data-label="">${editBtn}</td>
@@ -4075,13 +4160,13 @@ function renderTable(prefix, txList, person, amountFn){
     } else if(showBulk){
       const amtClass = t.amount >= 0 ? 'amt-pos' : 'amt-neg';
       const amtStr = (t.amount >= 0 ? '+' : '-') + fmt(Math.abs(t.amount));
-      const badges = t.assignments.map(a => `<span class="pbadge" style="background:${PEOPLE_COLORS[a.person]}26;color:${PEOPLE_COLORS[a.person]}">${a.person}${t.assignments.length>1 ? ' '+fmt(Math.abs(a.amount)) : ''}</span>`).join('');
+      const badges = t.assignments.map(a => `<span class="pbadge" title="${a.person}${t.assignments.length>1 ? ' · '+fmt(Math.abs(a.amount)) : ''}"><span class="pav" style="background:${PEOPLE_COLORS[a.person]}">${String(a.person).charAt(0).toUpperCase()}</span>${t.assignments.length>1 ? '<small>'+fmt(Math.abs(a.amount))+'</small>' : ''}</span>`).join('');
       const checked = selSet(prefix).has(t.id) ? 'checked' : '';
       return `<tr${extraAttrs}>
         <td class="tx-select-cell" data-label=""><input type="checkbox" class="txSelect" data-id="${t.id}" ${checked}></td>
         <td data-label="Dato">${dateStr}</td>
         <td class="desc" data-label="Tekst"><input type="text" class="inline-edit desc-edit" data-id="${t.id}" value="${escAttr(t.desc)}">${fixedMark}${accountNote}</td>
-        <td class="note-cell" data-label="Note"><textarea class="inline-edit note-edit" data-id="${t.id}" rows="1">${escAttr(noteVal)}</textarea></td>
+        <td class="note-cell" data-label="Note"><textarea class="inline-edit note-edit" data-id="${t.id}" rows="1" placeholder="Tilføj note">${escAttr(noteVal)}</textarea></td>
         <td data-label="Person(er)"><div class="person-cell person-edit-btn" data-id="${t.id}" title="Klik for at redigere personer/fordeling">${badges}</div></td>
         <td data-label="Kategori"><select class="inline-edit cat-edit" data-id="${t.id}" style="background:${catColor}26;color:${catColor};border-color:${catColor}66;">${catOptionsSelected(t.category)}</select></td>
         <td style="text-align:right;" class="${amtClass}" data-label="Beløb">${amtStr}</td>
@@ -4101,7 +4186,7 @@ function renderTable(prefix, txList, person, amountFn){
     } else {
       const amtClass = t.amount >= 0 ? 'amt-pos' : 'amt-neg';
       const amtStr = (t.amount >= 0 ? '+' : '-') + fmt(Math.abs(t.amount));
-      const badges = t.assignments.map(a => `<span class="pbadge" style="background:${PEOPLE_COLORS[a.person]}26;color:${PEOPLE_COLORS[a.person]}">${a.person}${t.assignments.length>1 ? ' '+fmt(Math.abs(a.amount)) : ''}</span>`).join('');
+      const badges = t.assignments.map(a => `<span class="pbadge" title="${a.person}${t.assignments.length>1 ? ' · '+fmt(Math.abs(a.amount)) : ''}"><span class="pav" style="background:${PEOPLE_COLORS[a.person]}">${String(a.person).charAt(0).toUpperCase()}</span>${t.assignments.length>1 ? '<small>'+fmt(Math.abs(a.amount))+'</small>' : ''}</span>`).join('');
       return `<tr${extraAttrs}><td data-label="Dato">${dateStr}</td><td class="desc" data-label="Tekst">${t.desc}${fixedMark}${accountNote}</td><td class="note-cell" data-label="Note">${noteVal}</td><td data-label="Person(er)">${badges}</td><td data-label="Kategori">${catTag}</td><td style="text-align:right;" class="${amtClass}" data-label="Beløb">${amtStr}</td><td data-label="">${editBtn}</td>${reviewedCell}</tr>`;
     }
   };
@@ -4121,12 +4206,15 @@ function renderTable(prefix, txList, person, amountFn){
       const collapsed = isMonthCollapsed(prefix, key, idx);
       const total = items.reduce((s,t) => s + t.amount, 0);
       const totalStr = (total < 0 ? '-' : '+') + fmt(Math.abs(total));
+      const mInc = items.reduce((a, t) => a + (t.amount > 0 ? t.amount : 0), 0), mExp = items.reduce((a, t) => a + (t.amount < 0 ? -t.amount : 0), 0);
+      const mMax = Math.max(mInc, mExp) || 1;
+      const miniBar = `<span class="mh-bars" title="Indtægter ${fmt(mInc)} · Udgifter ${fmt(mExp)}"><i class="mh-in" style="width:${(mInc / mMax * 100).toFixed(0)}%"></i><i class="mh-ex" style="width:${(mExp / mMax * 100).toFixed(0)}%"></i></span>`;
       html += `<tr class="month-header-row${collapsed?' collapsed':''}" data-month="${key}">
         <td colspan="${colspan}">
           <button type="button" class="month-toggle" data-prefix="${prefix}" data-month="${key}" aria-expanded="${collapsed?'false':'true'}">
             <span class="chevron">${collapsed?'▸':'▾'}</span>
             <span class="month-toggle-label">${monthLabelFromKey(key)}</span>
-            <span class="month-toggle-meta">${items.length} postering${items.length===1?'':'er'} · <span class="${total<0?'amt-neg':'amt-pos'}">${totalStr}</span></span>
+            ${miniBar}<span class="month-toggle-meta">${items.length} postering${items.length===1?'':'er'} · <span class="${total<0?'amt-neg':'amt-pos'}">${totalStr}</span></span>
           </button>
         </td>
       </tr>`;
