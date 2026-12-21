@@ -1,4 +1,4 @@
-const CACHE_NAME = 'budgetoverblik-v7';
+const CACHE_NAME = 'budgetoverblik-v8';
 const SHELL_FILES = [
   './',
   './index.html',
