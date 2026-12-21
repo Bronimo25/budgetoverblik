@@ -1928,7 +1928,7 @@ function configureChartDefaults(){
   Chart.defaults.font.size = 12;
   Chart.defaults.color = isDark ? '#A19C8F' : '#6F6B62';
   Chart.defaults.borderColor = isDark ? '#3A3935' : '#EFEBE2';
-  Chart.defaults.animation = {duration: 450, easing: 'easeOutQuart'};
+  Object.assign(Chart.defaults.animation, {duration: 450, easing: 'easeOutQuart'}); // ikke erstat objektet: det bryder Chart.js' animationer (tooltips og tegning)
   Chart.defaults.elements.bar.borderRadius = 5;
   Chart.defaults.scale.ticks.maxRotation = 0;
   Chart.defaults.scale.ticks.autoSkipPadding = 12;
