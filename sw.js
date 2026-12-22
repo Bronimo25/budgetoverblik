@@ -1,10 +1,12 @@
-const CACHE_NAME = 'budgetoverblik-v8';
+const CACHE_NAME = 'budgetoverblik-v9';
 const SHELL_FILES = [
   './',
   './index.html',
   './passkey.js',
   './bronimo-settings.js',
   './bronimo-sheet.js',
+  './vendor/supabase-2.120.0.js',
+  './vendor/chart-4.4.1.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png'
@@ -30,6 +32,12 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return; // rør ikke Supabase/CDN-kald, kun appens egne filer
+
+  // Bibliotekerne har versionsnummer i filnavnet og ændrer sig aldrig: brug den gemte udgave med det samme
+  if (url.pathname.startsWith('/vendor/')) {
+    event.respondWith(caches.match(event.request).then(c => c || fetch(event.request)));
+    return;
+  }
 
   event.respondWith(
     fetch(event.request)
