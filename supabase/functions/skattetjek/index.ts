@@ -129,7 +129,7 @@ async function check(ai: Anthropic, body: any) {
 // Holder forbindelsen i live, mens Claude arbejder: blanktegn først, JSON til sidst
 function stream(work: Promise<unknown>, headers: Record<string, string>) {
   const enc = new TextEncoder();
-  let timer: number | undefined;
+  let timer: ReturnType<typeof setInterval> | undefined;
   const body = new ReadableStream({
     async start(c) {
       c.enqueue(enc.encode(' '));
