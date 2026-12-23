@@ -1674,15 +1674,15 @@
 
 <!-- ===== MODAL: bulk-fordel markerede posteringer mellem personer ===== -->
 <div class="modal-overlay" id="abLineOverlay">
-  <div class="modal">
+  <div class="modal" tabindex="-1" style="outline:none;">
     <h3 id="abLineTitle">Budgetlinje</h3>
-    <div class="modal-field"><label>Navn</label><input type="text" id="abLName" placeholder="fx Forsikring – hus"></div>
-    <div class="modal-field"><label>Gruppe (valgfri) — samler flere linjer under én overskrift</label><select id="abLGroup"></select><input type="text" id="abLGroupNew" placeholder="Navn på ny gruppe, fx Forsikringer" style="display:none;margin-top:.4rem;"></div>
-    <div class="modal-field"><label>Stikord i posteringens tekst (adskilt med komma)</label><input type="text" id="abLMatch" placeholder="fx netflix, disney — tomt = brug navnet"></div>
+    <div class="modal-field"><label>Navn</label><input type="text" id="abLName" autocomplete="off" data-1p-ignore data-lpignore="true" placeholder="fx Forsikring – hus"></div>
+    <div class="modal-field"><label>Gruppe (valgfri) — samler flere linjer under én overskrift</label><select id="abLGroup"></select><input type="text" id="abLGroupNew" autocomplete="off" data-1p-ignore data-lpignore="true" placeholder="Navn på ny gruppe, fx Forsikringer" style="display:none;margin-top:.4rem;"></div>
+    <div class="modal-field"><label>Stikord i posteringens tekst (adskilt med komma)</label><input type="text" id="abLMatch" autocomplete="off" data-1p-ignore data-lpignore="true" placeholder="fx netflix, disney — tomt = brug navnet"></div>
     <div class="modal-field"><label>…eller alle posteringer i kategorien (bruges kun hvis stikord er tomme)</label><select id="abLCat"></select></div>
     <div class="modal-field checkbox-field" id="abLFastWrap"><label><input type="checkbox" id="abLFast"> Fast udgift (indgår i "Faste udgifter" i sammenligningen)</label></div>
-    <div class="modal-field"><label>Betaling / note</label><input type="text" id="abLNote" placeholder="fx PBS, Dankort, fast overførsel"></div>
-    <div class="modal-field"><label>Beløb pr. måned — udfylder alle 12 måneder (valgfri)</label><input type="number" id="abLAmount" step="1"></div>
+    <div class="modal-field"><label>Betaling / note</label><input type="text" id="abLNote" autocomplete="off" data-1p-ignore data-lpignore="true" placeholder="fx PBS, Dankort, fast overførsel"></div>
+    <div class="modal-field"><label>Beløb pr. måned — udfylder alle 12 måneder (valgfri)</label><input type="number" id="abLAmount" autocomplete="off" data-1p-ignore data-lpignore="true" step="1"></div>
     <div class="modal-actions">
       <button type="button" class="danger" id="abLDelete" style="margin-right:auto;display:none;">Slet linje</button>
       <button type="button" class="secondary" id="abLCancel" style="display:none">Fortryd ændringer</button>
@@ -3156,7 +3156,10 @@ function openAbLineModal(kind, lineId){
   document.getElementById('abLSave').textContent = line ? 'Luk' : 'Tilføj';
   document.getElementById('abLCancel').style.display = 'none';
   document.getElementById('abLineOverlay').classList.add('show');
-  document.getElementById('abLName').focus();
+  // Kun nye linjer får markøren i navnefeltet. Ved redigering får selve arket fokus: fokus i et tekstfelt får
+  // kodeordsudvidelser til at gennemsøge alle felterne i budgettabellen, før pop-up'en bliver vist.
+  if(line) document.querySelector('#abLineOverlay .modal').focus({preventScroll:true});
+  else document.getElementById('abLName').focus();
 }
 function closeAbLineModal(){ document.getElementById('abLineOverlay').classList.remove('show'); abEditing = null; }
 
