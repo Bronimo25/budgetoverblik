@@ -1,4 +1,4 @@
-const CACHE_NAME = 'budgetoverblik-v9';
+const CACHE_NAME = 'budgetoverblik-v10';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -8,6 +8,10 @@ const SHELL_FILES = [
   './vendor/supabase-2.120.0.js',
   './vendor/chart-4.4.1.js',
   './manifest.json',
+  './skat/skat.js',
+  './skat/logic.js',
+  './skat/files.js',
+  './supabase/functions/skattetjek/cpr.js',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];
