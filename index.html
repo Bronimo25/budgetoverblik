@@ -1795,6 +1795,10 @@ let categories = [
   {name:"Diverse", color:"#A6A196", keywords:[], budget:null, excludeFromTotals:false},
   {name:"Interne overførsler", color:"#B0AA9F", keywords:[], budget:null, excludeFromTotals:true}
 ];
+// Til valglister. Den gemte rækkefølge røres ikke: den afgør, hvilken kategoris nøgleord der vinder.
+function sortedCategories(){
+  return categories.slice().sort((a, b) => a.name.localeCompare(b.name, 'da'));
+}
 function ensureTransferCategory(){
   if(!categories.some(c => c.name === 'Interne overførsler')){
     categories.push({name:"Interne overførsler", color:"#B0AA9F", keywords:[], budget:null, excludeFromTotals:true});
@@ -2535,7 +2539,7 @@ function renderLoan(){
   if(!principalInput) return;
 
   const catSel = document.getElementById('loanCategory');
-  catSel.innerHTML = '<option value="">– Vælg kategori –</option>' + categories.map(c => `<option value="${escAttr(c.name)}">${c.name}</option>`).join('');
+  catSel.innerHTML = '<option value="">– Vælg kategori –</option>' + sortedCategories().map(c => `<option value="${escAttr(c.name)}">${c.name}</option>`).join('');
   catSel.value = categories.some(c => c.name === loan.category) ? loan.category : '';
 
   if(document.activeElement !== principalInput) principalInput.value = loan.principal || '';
@@ -2667,7 +2671,7 @@ function loanCardHTML(l){
     const monthsLeft = amountLeft / rate;
     return Math.round(monthsLeft) + ' måneder (ca. ' + (monthsLeft/12).toFixed(1).replace('.', ',') + ' år), ved ' + fmt(rate) + '/md.';
   };
-  const catOptions = '<option value="">– Vælg kategori –</option>' + categories.map(c => `<option value="${escAttr(c.name)}" ${c.name===l.category?'selected':''}>${c.name}</option>`).join('');
+  const catOptions = '<option value="">– Vælg kategori –</option>' + sortedCategories().map(c => `<option value="${escAttr(c.name)}" ${c.name===l.category?'selected':''}>${c.name}</option>`).join('');
 
   const repaymentsHtml = !l.repayments.length
     ? '<p class="lede is-empty" style="margin:0;">Ingen overdragelser registreret endnu.</p>'
@@ -3156,7 +3160,7 @@ function openAbLineModal(kind, lineId){
   document.getElementById('abLFast').checked = line ? !!line.fast : (k === 'expense');
   document.getElementById('abLFastWrap').style.display = k === 'expense' ? '' : 'none';
   document.getElementById('abLDelete').style.display = line ? '' : 'none';
-  document.getElementById('abLCat').innerHTML = '<option value="">— ingen —</option>' + categories.map(c => `<option value="${escAttr(c.name)}">${escAttr(c.name)}</option>`).join('');
+  document.getElementById('abLCat').innerHTML = '<option value="">— ingen —</option>' + sortedCategories().map(c => `<option value="${escAttr(c.name)}">${escAttr(c.name)}</option>`).join('');
   document.getElementById('abLCat').value = line ? line.matchCategory : '';
   const groupNames = new Set();
   budgetLines(year).forEach(l => { if(l.kind === k && l.group && (l.group !== l.name || l.explicitGroup)) groupNames.add(l.group); });
@@ -4156,7 +4160,7 @@ function populateCategoryFilter(prefix){
   const sel = document.getElementById('filterCategory-'+prefix);
   if(!sel) return;
   const cur = sel.value;
-  sel.innerHTML = '<option value="">Alle kategorier</option>' + categories.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+  sel.innerHTML = '<option value="">Alle kategorier</option>' + sortedCategories().map(c => `<option value="${c.name}">${c.name}</option>`).join('');
   setSelValues(sel, getFilterState(prefix).category);
 }
 function populateMonthFilter(prefix, txList){
@@ -4728,7 +4732,7 @@ function renderTable(prefix, txList, person, amountFn){
   if(showBulk) lastBulkIds[prefix] = txList.map(t => t.id);
   // Kategori-<option>-listen er ens for alle rækker — byg den én gang pr. render
   // i stedet for én gang pr. postering (sparer en hel del arbejde når der er mange rækker).
-  const catOptionsBase = categories.map(c => `<option value="${escAttr(c.name)}">${c.name}</option>`).join('');
+  const catOptionsBase = sortedCategories().map(c => `<option value="${escAttr(c.name)}">${c.name}</option>`).join('');
   const catOptionsSelected = (name) => {
     const esc = escAttr(name);
     const needle = `value="${esc}">`;
@@ -5254,7 +5258,7 @@ function renderReview(){
     ${suspectTransfers().has(t.id) ? '<p class="rv-note">⚠ Ligner en overførsel mellem jeres egne konti.</p>' : ''}
     <div class="modal-field" style="margin-top:1.1rem;"><label>Kategori</label>
       <div class="rv-chips">${quick.map(c => `<button type="button" data-cat="${escAttr(c)}" aria-pressed="${c === t.category}" style="--c:${colorOf(c)}">${escAttr(c)}</button>`).join('')}</div>
-      <select id="rvCat" aria-label="Alle kategorier">${categories.map(c => `<option value="${escAttr(c.name)}"${c.name === t.category ? ' selected' : ''}>${escAttr(c.name)}</option>`).join('')}</select>
+      <select id="rvCat" aria-label="Alle kategorier">${sortedCategories().map(c => `<option value="${escAttr(c.name)}"${c.name === t.category ? ' selected' : ''}>${escAttr(c.name)}</option>`).join('')}</select>
       ${canLearn ? `<label class="rv-note" style="display:flex;gap:.5rem;align-items:center;min-height:36px;"><input type="checkbox" id="rvRemember"${review.remember ? ' checked' : ''}> Husk til næste gang${others ? `, og ret ${others} ${others === 1 ? 'anden' : 'andre'} med samme tekst` : ''}</label>` : ''}
     </div>
     <div class="modal-field"><label>${review.multi ? 'Personer, delt ligeligt' : 'Person'}</label>
@@ -5352,7 +5356,7 @@ function renderAll(){
 /* ---------- Modal ---------- */
 function populateCategorySelect(selected){
   const sel = document.getElementById('mCategory');
-  sel.innerHTML = categories.map(c => `<option value="${c.name}" ${c.name===selected?'selected':''}>${c.name}</option>`).join('');
+  sel.innerHTML = sortedCategories().map(c => `<option value="${c.name}" ${c.name===selected?'selected':''}>${c.name}</option>`).join('');
 }
 
 /* ---------- Fordeling mellem personer (fælles for de tre vinduer) ----------
@@ -5598,7 +5602,7 @@ function populateBulkCategorySelect(prefix){
   const sel = document.getElementById(bulkElId('bulkCategory', prefix));
   if(!sel) return;
   const cur = sel.value;
-  sel.innerHTML = '<option value="">– Behold –</option>' + categories.map(c => `<option value="${escAttr(c.name)}">${c.name}</option>`).join('');
+  sel.innerHTML = '<option value="">– Behold –</option>' + sortedCategories().map(c => `<option value="${escAttr(c.name)}">${c.name}</option>`).join('');
   sel.value = categories.some(c=>c.name===cur) ? cur : '';
 }
 
