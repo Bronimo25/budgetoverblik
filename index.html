@@ -485,7 +485,8 @@
   .assign-row label{flex:1;font-size:.85rem;display:flex;align-items:center;gap:.5rem;margin:0;color:var(--ink);}
   .assign-row .pdot{width:9px;height:9px;border-radius:50%;display:inline-block;}
   .assign-row input[type=number]{width:95px;padding:.35rem .45rem;border:1px solid var(--line);border-radius:8px;font-family:'IBM Plex Mono', monospace;font-size:.82rem;background:var(--bg);color:var(--ink);}
-  .assign-actions{display:flex;justify-content:space-between;align-items:center;margin-top:.5rem;font-size:.8rem;}
+  .assign-actions [hidden]{display:none;}
+  .assign-actions{display:flex;min-height:36px;justify-content:space-between;align-items:center;margin-top:.5rem;font-size:.8rem;}
   .modal-actions{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.25rem;flex-wrap:wrap;}
 
   footer{text-align:center;color:var(--muted);font-size:.78rem;padding-top:1rem;}
@@ -1065,6 +1066,7 @@
               <button type="button" class="secondary small" id="bulkOpenPersonBtn">Fordel personer…</button>
             </div>
             <div class="bulk-row">
+              <button type="button" class="secondary small" id="bulkApproveBtn">✓ Godkend</button>
               <button type="button" class="small" id="bulkApply">Anvend ændringer</button>
               <button type="button" class="secondary small" id="bulkDupBtn" title="Lav kopier af de markerede posteringer">⧉ Dupliker</button>
             <button type="button" class="secondary small bulk-delete-btn" id="bulkDeleteBtn">🗑️ Slet markerede</button>
@@ -1216,6 +1218,7 @@
             <button type="button" class="secondary small" id="bulkOpenPersonBtn-fu">Fordel personer…</button>
           </div>
           <div class="bulk-row">
+            <button type="button" class="secondary small" id="bulkApproveBtn-fu">✓ Godkend</button>
             <button type="button" class="small" id="bulkApply-fu">Anvend ændringer</button>
             <button type="button" class="secondary small" id="bulkDupBtn-fu" title="Lav kopier af de markerede posteringer">⧉ Dupliker</button>
             <button type="button" class="secondary small bulk-delete-btn" id="bulkDeleteBtn-fu">🗑️ Slet markerede</button>
@@ -1523,6 +1526,9 @@
         <label><input type="checkbox" id="settingCategoryHistory"> Foreslå kategori ud fra tidligere rettelser af samme tekst</label>
       </div>
       <div class="modal-field checkbox-field">
+        <label><input type="checkbox" id="settingPersonHistory"> Sæt nye posteringer på den person, samme tekst sidst stod på</label>
+      </div>
+      <div class="modal-field checkbox-field">
         <label><input type="checkbox" id="settingDuplicateWarning"> Advar om posteringer der ligner en eksisterende (samme dato+beløb) ved CSV-upload</label>
       </div>
       <div class="modal-field checkbox-field">
@@ -1628,10 +1634,12 @@
       <label><input type="checkbox" id="mFixed"> Fast udgift (vises også under fanen "Faste Udgifter")</label>
     </div>
     <div class="modal-field">
-      <label>Fordeling mellem personer</label>
+      <label>Hvem?</label>
+      <div class="rv-chips" id="mQuick"></div>
+      <label style="margin-top:.9rem;">Del mellem flere (beløbet fordeles ligeligt af sig selv)</label>
       <div id="mAssignList"></div>
       <div class="assign-actions">
-        <button type="button" class="secondary small" id="mEqualSplit">Fordel ligeligt</button>
+        <button type="button" class="secondary small" id="mEqualSplit" hidden>Fordel ligeligt</button>
         <span id="mAssignSum"></span>
       </div>
     </div>
@@ -1656,12 +1664,14 @@
 <!-- ===== MODAL: fordel én postering mellem personer ===== -->
 <div class="modal-overlay" id="pModalOverlay">
   <div class="modal">
-    <h3>Fordel mellem personer</h3>
+    <h3>Hvem skal den stå på?</h3>
     <p class="lede" id="pModalDesc" style="margin-top:-.5rem;"></p>
     <div class="modal-field">
+      <div class="rv-chips" id="pQuick"></div>
+      <label style="margin-top:.9rem;">Del mellem flere (beløbet fordeles ligeligt af sig selv)</label>
       <div id="pAssignList"></div>
       <div class="assign-actions">
-        <button type="button" class="secondary small" id="pEqualSplit">Fordel ligeligt</button>
+        <button type="button" class="secondary small" id="pEqualSplit" hidden>Fordel ligeligt</button>
         <span id="pAssignSum"></span>
       </div>
     </div>
@@ -1694,12 +1704,14 @@
 <div class="modal-overlay" id="bpModalOverlay">
   <div class="modal">
     <h3>Fordel markerede posteringer</h3>
-    <p class="lede" style="margin-top:-.5rem;">Vælg hvem der skal stå på de markerede posteringer, og hvor stor en andel (i %) hver især skal have. Andelen regnes ud fra hver posterings eget beløb.</p>
+    <p class="lede" style="margin-top:-.5rem;">Tryk på et navn, så er det gjort. Skal de deles, så sæt flueben herunder. Andelen er i procent af hver posterings eget beløb.</p>
     <div class="modal-field">
+      <div class="rv-chips" id="bpQuick"></div>
+      <label style="margin-top:.9rem;">Del mellem flere (beløbet fordeles ligeligt af sig selv)</label>
       <div id="bpAssignList"></div>
       <div class="assign-actions">
-        <button type="button" class="secondary small" id="bpEqualSplit">Fordel ligeligt</button>
-        <span id="bpPctSum"></span>
+        <button type="button" class="secondary small" id="bpEqualSplit" hidden>Fordel ligeligt</button>
+        <span id="bpAssignSum"></span>
       </div>
     </div>
     <div class="modal-actions">
@@ -1901,6 +1913,7 @@ let sortState = {};
 
 /* ---------- Indstillinger (Setup) ---------- */
 let settings = {
+  personSuggestFromHistory: true, // nye posteringer starter på den person, samme tekst sidst stod på
   categorySuggestFromHistory: true, // (1) foreslå kategori ud fra tidligere manuelle rettelser af samme tekst
   duplicateWarning: true,           // (2) advar om posteringer der ligner eksisterende (samme dato+beløb, anden tekst)
   fixedExpenseDetection: true,      // (3) find mønstre der ligner faste udgifter og foreslå at markere dem
@@ -3989,6 +4002,7 @@ function personBulkBarHTML(slug){
           <button type="button" class="secondary small" id="bulkOpenPersonBtn-${slug}">Fordel personer…</button>
         </div>
         <div class="bulk-row">
+          <button type="button" class="secondary small" id="bulkApproveBtn-${slug}">✓ Godkend</button>
           <button type="button" class="small" id="bulkApply-${slug}">Anvend ændringer</button>
           <button type="button" class="secondary small" id="bulkDupBtn-${slug}" title="Lav kopier af de markerede posteringer">⧉ Dupliker</button>
             <button type="button" class="secondary small bulk-delete-btn" id="bulkDeleteBtn-${slug}">🗑️ Slet markerede</button>
@@ -5189,12 +5203,12 @@ function renderImportCard(){
 
 /* ---------- Gennemgang: nye posteringer én ad gangen. Valg gemmes med det samme, Godkend sætter kun fluebenet og går videre ---------- */
 let review = null; // {list, i, orig: kategorien da kortet blev vist, remember}
-function openReview(list){
+function openReview(list, note){
   const ids = new Set((list || transactions).map(t => t.id));
   const queue = transactions.filter(t => ids.has(t.id) && !t.reviewed).sort((a, b) => a.date - b.date);
   if(!queue.length) return;
   hideLearnToast();
-  review = {list: queue, i: 0, orig: queue[0].category, remember: true, multi: queue[0].assignments.length > 1};
+  review = {list: queue, i: 0, orig: queue[0].category, remember: true, note: note || '', multi: queue[0].assignments.length > 1};
   document.getElementById('reviewOverlay').classList.add('show');
   renderReview();
 }
@@ -5233,6 +5247,7 @@ function renderReview(){
   const canLearn = settings.categorySuggestFromHistory && t.category !== review.orig && !isExcludedCategory(t.category) && t.category !== 'Diverse' && descKey(t.desc).length >= 3;
   const others = canLearn ? reviewOthers(t).length : 0;
   document.getElementById('rvBody').innerHTML = `
+    ${review.note && review.i === 0 ? `<p class="rv-note" style="margin:0 0 .8rem;">${escAttr(review.note)}</p>` : ''}
     <div class="rv-desc">${escAttr(t.desc)}</div>
     <div class="rv-amt ${t.amount < 0 ? 'amt-neg' : 'amt-pos'}">${new Intl.NumberFormat('da-DK', {minimumFractionDigits:2, maximumFractionDigits:2, signDisplay:'always'}).format(t.amount)} kr.</div>
     <div class="rv-note" style="margin:0;">${t.date.toLocaleDateString('da-DK', {weekday:'long', day:'numeric', month:'long'})}${t.account ? ' · ' + escAttr(accountDisplayLabel(t.account)) : ''}</div>
@@ -5243,10 +5258,11 @@ function renderReview(){
       ${canLearn ? `<label class="rv-note" style="display:flex;gap:.5rem;align-items:center;min-height:36px;"><input type="checkbox" id="rvRemember"${review.remember ? ' checked' : ''}> Husk til næste gang${others ? `, og ret ${others} ${others === 1 ? 'anden' : 'andre'} med samme tekst` : ''}</label>` : ''}
     </div>
     <div class="modal-field"><label>${review.multi ? 'Personer, delt ligeligt' : 'Person'}</label>
-      <div class="rv-chips">${PEOPLE.map(p => `<button type="button" data-person="${escAttr(p)}" aria-pressed="${on.has(p)}" style="--c:${PEOPLE_COLORS[p]}">${escAttr(p)}</button>`).join('')}</div>
+      <div class="rv-chips">${PEOPLE.map(p => `<button type="button" data-person="${escAttr(p)}" aria-pressed="${on.has(p)}" style="--c:${PEOPLE_COLORS[p]}">${escAttr(p)}</button>`).join('')}${review.multi ? '' : commonSplits().map(set => `<button type="button" data-split="${escAttr(set.join('|'))}" aria-pressed="false" style="--c:${PEOPLE_COLORS[set[0]]}">${escAttr(set.join(' + '))}</button>`).join('')}</div>
       <label class="rv-note" style="display:flex;gap:.5rem;align-items:center;min-height:36px;"><input type="checkbox" id="rvMulti"${review.multi ? ' checked' : ''}> Del mellem flere</label>
     </div>
     <div class="modal-field checkbox-field"><label><input type="checkbox" id="rvFixed"${t.fixed ? ' checked' : ''}> Fast udgift</label></div>`;
+  document.getElementById('rvOk').focus({preventScroll: true}); // Enter = Godkend
 }
 function splitEqually(amount, persons){
   let left = Math.round(amount * 100);
@@ -5256,11 +5272,12 @@ function splitEqually(amount, persons){
   const $ = id => document.getElementById(id), cur = () => review.list[review.i];
   const setCat = c => { const t = cur(); t.category = c; t.categoryManual = true; scheduleAutosave(); renderReview(); };
   $('rvBody').addEventListener('click', e => {
-    const c = e.target.closest('[data-cat]'), p = e.target.closest('[data-person]');
+    const c = e.target.closest('[data-cat]'), p = e.target.closest('[data-person]'), s = e.target.closest('[data-split]');
+    if(s){ cur().assignments = splitEqually(cur().amount, s.dataset.split.split('|')); review.multi = true; scheduleAutosave(); renderReview(); return; }
     if(c && c.dataset.cat !== cur().category) setCat(c.dataset.cat);
     if(p){
       const t = cur(), set = new Set(review.multi ? t.assignments.map(a => a.person) : []);
-      if(set.has(p.dataset.person)) set.delete(p.dataset.person); else set.add(p.dataset.person);
+      if(set.has(p.dataset.person)) set.delete(p.dataset.person); else { if(set.size === 1 && set.has('Fælles')) set.clear(); set.add(p.dataset.person); } // Fælles er kun udgangspunktet
       if(!set.size) return; // mindst én person
       t.assignments = splitEqually(t.amount, PEOPLE.filter(x => set.has(x)));
       scheduleAutosave(); renderReview();
@@ -5338,56 +5355,124 @@ function populateCategorySelect(selected){
   sel.innerHTML = categories.map(c => `<option value="${c.name}" ${c.name===selected?'selected':''}>${c.name}</option>`).join('');
 }
 
-function renderAssignRows(initial){
-  const wrap = document.getElementById('mAssignList');
-  wrap.innerHTML = PEOPLE.map(p => {
-    const existing = initial.find(a => a.person === p);
-    const checked = !!existing;
-    const val = existing ? Math.abs(existing.amount) : '';
-    return `<div class="assign-row" data-person="${p}">
-      <label><input type="checkbox" ${checked?'checked':''}><span class="pdot" style="background:${PEOPLE_COLORS[p]}"></span>${p}</label>
-      <input type="number" min="0" step="0.01" value="${val}" ${checked?'':'disabled'}>
-    </div>`;
-  }).join('');
-  wrap.querySelectorAll('.assign-row').forEach(row => {
-    const cb = row.querySelector('input[type=checkbox]');
-    const inp = row.querySelector('input[type=number]');
-    cb.addEventListener('change', () => { inp.disabled = !cb.checked; if(!cb.checked) inp.value=''; updateAssignSum(); });
-    inp.addEventListener('input', updateAssignSum);
+/* ---------- Fordeling mellem personer (fælles for de tre vinduer) ----------
+   Flueben fordeler straks ligeligt. Retter man et beløb, står det fast, og resten deles mellem de andre. */
+const ASSIGN_UNIT = {m: 'kr', p: 'kr', bp: 'pct'};
+const assigners = {};
+function samePersons(a, b){ return a.length === b.length && a.every(x => b.includes(x)); }
+// Personer der før er delt mellem mindst to gange, fx "Filippa + William", så de kan vælges med ét tryk
+function commonSplits(){
+  const count = new Map();
+  transactions.forEach(t => {
+    if(t.assignments.length < 2) return;
+    const set = PEOPLE.filter(p => t.assignments.some(a => a.person === p));
+    if(set.length === t.assignments.length) count.set(set.join('|'), (count.get(set.join('|')) || 0) + 1);
   });
-  updateAssignSum();
+  return [...count].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k.split('|'));
 }
-
-function updateAssignSum(){
-  const rows = document.querySelectorAll('#mAssignList .assign-row');
-  let sum = 0;
-  rows.forEach(row => {
-    const cb = row.querySelector('input[type=checkbox]');
-    const inp = row.querySelector('input[type=number]');
-    if(cb.checked) sum += parseFloat(inp.value) || 0;
-  });
-  const total = parseFloat(document.getElementById('mAmount').value) || 0;
-  const el = document.getElementById('mAssignSum');
-  const diff = Math.abs(sum - total);
-  el.textContent = fmt(sum) + ' fordelt af ' + fmt(total);
-  el.style.color = diff > 0.5 ? 'var(--negative)' : 'var(--positive)';
+function personChipsHTML(current){
+  return [...PEOPLE.map(p => [p]), ...commonSplits()].map(set =>
+    `<button type="button" data-persons="${escAttr(set.join('|'))}" aria-pressed="${samePersons(set, current)}" style="--c:${PEOPLE_COLORS[set[0]]}">${escAttr(set.join(' + '))}</button>`).join('');
 }
-document.getElementById('mAmount').addEventListener('input', updateAssignSum);
-
-document.getElementById('mEqualSplit').addEventListener('click', () => {
-  const rows = document.querySelectorAll('#mAssignList .assign-row');
-  const checkedRows = Array.from(rows).filter(row => row.querySelector('input[type=checkbox]').checked);
-  if(!checkedRows.length){ alert('Markér mindst én person først.'); return; }
-  const total = parseFloat(document.getElementById('mAmount').value) || 0;
-  const base = Math.floor((total/checkedRows.length)*100)/100;
-  let assigned = 0;
-  checkedRows.forEach((row,i) => {
-    const inp = row.querySelector('input[type=number]');
-    if(i === checkedRows.length-1){ inp.value = (total-assigned).toFixed(2); }
-    else { inp.value = base.toFixed(2); assigned += base; }
+function setupAssigner(key, {total, pick}){
+  const $ = s => document.getElementById(key + s);
+  const pct = ASSIGN_UNIT[key] === 'pct';
+  const state = {total, locks: [], fresh: null, touched: false}; // locks: personer med et beløb man selv har skrevet, ældste først
+  const rows = () => [...$('AssignList').querySelectorAll('.assign-row')];
+  const cb = r => r.querySelector('input[type=checkbox]'), inp = r => r.querySelector('input[type=number]');
+  const checked = () => rows().filter(r => cb(r).checked);
+  const val = r => parseFloat(inp(r).value) || 0;
+  state.fill = () => {
+    const on = checked(), names = on.map(r => r.dataset.person);
+    state.locks = state.locks.filter(p => names.includes(p));
+    const free = on.filter(r => !state.locks.includes(r.dataset.person));
+    const rest = Math.max(0, state.total() - on.filter(r => !free.includes(r)).reduce((s, r) => s + val(r), 0));
+    splitEqually(rest, free.map(r => r.dataset.person)).forEach((a, i) => { inp(free[i]).value = state.total() ? a.amount : ''; });
+    rows().forEach(r => { inp(r).disabled = !cb(r).checked; if(!cb(r).checked) inp(r).value = ''; });
+    const sum = on.reduce((s, r) => s + val(r), 0), el = $('AssignSum');
+    el.textContent = pct ? 'I alt ' + (Math.round(sum * 10) / 10) + ' %' : fmt(sum) + ' fordelt af ' + fmt(state.total());
+    el.style.color = Math.abs(sum - state.total()) > 0.5 ? 'var(--negative)' : 'var(--positive)';
+    $('EqualSplit').hidden = !state.locks.length || on.length < 2;
+    $('Quick').innerHTML = personChipsHTML(names);
+  };
+  state.set = persons => { state.touched = true; rows().forEach(r => { cb(r).checked = persons.includes(r.dataset.person); }); state.locks = []; state.fresh = null; state.fill(); };
+  state.open = initial => {
+    $('AssignList').innerHTML = PEOPLE.map(p => {
+      const a = initial.find(x => x.person === p);
+      return `<div class="assign-row" data-person="${escAttr(p)}">
+      <label><input type="checkbox" ${a ? 'checked' : ''}><span class="pdot" style="background:${PEOPLE_COLORS[p]}"></span>${escAttr(p)}</label>
+      <input type="number" min="0" step="any" inputmode="decimal" aria-label="${pct ? 'Procent' : 'Beløb'} til ${escAttr(p)}" value="${a ? Math.abs(a.amount) : ''}"${pct ? ' placeholder="%"' : ''}>
+    </div>`; }).join('');
+    const amounts = initial.map(a => Math.abs(a.amount));
+    // En skæv fordeling, der allerede er gemt, bliver stående
+    state.locks = amounts.length > 1 && Math.max(...amounts) - Math.min(...amounts) > 0.02 * amounts.length ? initial.map(a => a.person) : [];
+    // "Fælles" er kun udgangspunktet: vælger man en rigtig person, træder den til side
+    state.touched = false;
+    state.fresh = initial.length === 1 && initial[0].person === 'Fælles' ? 'Fælles' : null;
+    state.fill();
+  };
+  state.totalChanged = () => { const on = checked(); if(on.length && on.every(r => state.locks.includes(r.dataset.person))) state.locks.shift(); state.fill(); };
+  state.read = () => checked().map(r => ({person: r.dataset.person, amount: val(r)})).filter(a => a.amount > 0);
+  state.equal = () => !state.locks.length;
+  $('AssignList').addEventListener('change', e => {
+    if(e.target.type !== 'checkbox') return;
+    state.touched = true;
+    const person = e.target.closest('.assign-row').dataset.person;
+    if(e.target.checked && state.fresh && person !== state.fresh) rows().forEach(r => { if(r.dataset.person === state.fresh) cb(r).checked = false; });
+    state.fresh = null;
+    if(checked().length < 2) state.locks = [];
+    state.fill();
   });
-  updateAssignSum();
-});
+  $('AssignList').addEventListener('input', e => {
+    if(e.target.type !== 'number') return;
+    state.touched = true;
+    const person = e.target.closest('.assign-row').dataset.person;
+    state.fresh = null;
+    state.locks = state.locks.filter(p => p !== person).concat(person);
+    if(checked().length > 1 && state.locks.length === checked().length) state.locks.shift();
+    state.fill();
+  });
+  $('EqualSplit').addEventListener('click', () => { state.touched = true; state.locks = []; state.fill(); });
+  $('Quick').addEventListener('click', e => { const b = e.target.closest('[data-persons]'); if(b) pick(b.dataset.persons.split('|'), state); });
+  return assigners[key] = state;
+}
+// Den person teksten sidst stod på, så nye posteringer starter rigtigt. Kun valg der er godkendt eller ændret fra udgangspunktet tæller.
+function historicalPersonsFor(desc, amount){
+  if(!settings.personSuggestFromHistory) return null;
+  const key = descKey(desc);
+  if(key.length < 3) return null;
+  let best = null;
+  for(const t of transactions){
+    if((t.amount < 0) !== (amount < 0) || (best && t.date < best.date) || descKey(t.desc) !== key) continue;
+    const persons = t.assignments.map(a => a.person);
+    if(!persons.length || !persons.every(p => PEOPLE.includes(p))) continue;
+    if(t.reviewed || !samePersons(persons, [defaultAssignPerson()])) best = t;
+  }
+  return best ? PEOPLE.filter(p => best.assignments.some(a => a.person === p)) : null;
+}
+// Sætter personer på én eller flere posteringer med Fortryd
+function applyAssignments(txs, make){
+  const before = txs.map(t => [t, t.assignments]);
+  txs.forEach(t => { t.assignments = make(t); });
+  if(before.every(([t, a]) => JSON.stringify(a) === JSON.stringify(t.assignments))) return;
+  renderAll();
+  if(window.BronimoSheet) BronimoSheet.saved(() => { before.forEach(([t, a]) => { t.assignments = a; }); renderAll(); }, txs.length > 1 ? txs.length + ' posteringer rettet ✓' : undefined);
+}
+setupAssigner('m', {total: () => parseFloat(document.getElementById('mAmount').value) || 0, pick: (persons, st) => { mPersonTouched = true; st.set(persons); }});
+document.getElementById('mAmount').addEventListener('input', () => assigners.m.totalChanged());
+document.getElementById('mAssignList').addEventListener('input', () => { mPersonTouched = true; });
+// Ny postering: kategori og person udfyldes ud fra teksten, indtil man selv vælger
+let mPersonTouched = false, mCategoryTouched = false;
+document.getElementById('mCategory').addEventListener('change', () => { mCategoryTouched = true; });
+function suggestForNew(){
+  if(currentEditId) return;
+  const desc = document.getElementById('mDesc').value.trim();
+  if(!desc) return;
+  if(!mCategoryTouched) document.getElementById('mCategory').value = categorize(desc);
+  const persons = mPersonTouched ? null : historicalPersonsFor(desc, document.getElementById('mType').value === 'income' ? 1 : -1);
+  if(persons) assigners.m.set(persons);
+}
+['mDesc', 'mType'].forEach(id => document.getElementById(id).addEventListener('change', suggestForNew));
 
 function openModal(txId, defaultPerson){
   currentEditId = txId || null;
@@ -5402,11 +5487,13 @@ function openModal(txId, defaultPerson){
   document.getElementById('mFixed').checked = tx ? !!tx.fixed : false;
   populateCategorySelect(tx ? tx.category : 'Diverse');
   const initial = tx ? tx.assignments : [{person: defaultPerson || defaultAssignPerson(), amount: 0}];
-  renderAssignRows(initial);
+  mPersonTouched = !!defaultPerson; mCategoryTouched = false;
+  assigners.m.open(initial);
   document.getElementById('mDelete').style.display = tx ? 'inline-block' : 'none';
   document.getElementById('mSave').textContent = tx ? 'Luk' : 'Tilføj';
   document.getElementById('mCancel').style.display = 'none';
   document.getElementById('modalOverlay').classList.add('show');
+  if(!tx) document.getElementById('mDesc').focus();
 }
 function closeModal(){ document.getElementById('modalOverlay').classList.remove('show'); currentEditId = null; }
 document.getElementById('mCancel').addEventListener('click', closeModal);
@@ -5427,18 +5514,11 @@ function saveModal(){
   const category = document.getElementById('mCategory').value;
   const fixed = document.getElementById('mFixed').checked;
 
-  const rows = document.querySelectorAll('#mAssignList .assign-row');
-  let assignments = [], sumPortions = 0;
-  rows.forEach(row => {
-    const cb = row.querySelector('input[type=checkbox]');
-    const inp = row.querySelector('input[type=number]');
-    if(cb.checked){
-      const portion = parseFloat(inp.value) || 0;
-      if(portion > 0){ assignments.push({person: row.dataset.person, amount: sign*portion}); sumPortions += portion; }
-    }
-  });
-  if(!assignments.length){ modalProblem('Vælg mindst én person, og angiv beløb.'); return; }
-  if(Math.abs(sumPortions - amtVal) > 0.5){ modalProblem('Fordelingen summer ikke til beløbet. Brug "Fordel ligeligt", eller ret beløbene så de summer korrekt.'); return; }
+  const portions = assigners.m.read();
+  if(!portions.length){ modalProblem('Vælg mindst én person.'); return; }
+  if(Math.abs(portions.reduce((s, a) => s + a.amount, 0) - amtVal) > 0.5){ modalProblem('Fordelingen passer ikke med beløbet. Tryk "Fordel ligeligt", eller ret beløbene.'); return; }
+  const old = currentEditId ? transactions.find(t => t.id === currentEditId) : null;
+  const assignments = old && old.amount === amount && !assigners.m.touched ? old.assignments : portions.map(a => ({person: a.person, amount: sign * a.amount}));
 
   const copyTx = t => ({...t, date: new Date(t.date), assignments: (t.assignments || []).map(a => ({...a}))});
   let undo = null;
@@ -5637,6 +5717,17 @@ function wireBulkToolbar(prefix){
     renderAll();
     if(catVal) offerLearn(transactions.filter(t => selSet(prefix).has(t.id)), catVal);
   });
+  const approveBtn = document.getElementById(bulkElId('bulkApproveBtn', prefix));
+  if(approveBtn) approveBtn.addEventListener('click', () => {
+    const changed = transactions.filter(t => selSet(prefix).has(t.id) && !t.reviewed);
+    changed.forEach(t => { t.reviewed = true; });
+    selSet(prefix).clear();
+    renderAll();
+    updateBulkToolbar(prefix);
+    if(!window.BronimoSheet) return;
+    if(changed.length) BronimoSheet.saved(() => { changed.forEach(t => { t.reviewed = false; }); renderAll(); }, changed.length + ' godkendt ✓');
+    else BronimoSheet.toast('De var allerede godkendt');
+  });
   const openPersonBtn = document.getElementById(bulkElId('bulkOpenPersonBtn', prefix));
   if(openPersonBtn) openPersonBtn.addEventListener('click', () => openBulkPersonPopup(prefix));
   const dupBtn = document.getElementById(bulkElId('bulkDupBtn', prefix));
@@ -5724,84 +5815,38 @@ function openPersonPopup(txId){
   if(!tx) return;
   pEditId = txId;
   document.getElementById('pModalDesc').textContent = tx.desc + ' · ' + fmt(Math.abs(tx.amount));
-  renderPersonAssignRows(tx.assignments, Math.abs(tx.amount));
+  assigners.p.open(tx.assignments);
   document.getElementById('pCancel').style.display = 'none';
   document.getElementById('pModalOverlay').classList.add('show');
 }
-function renderPersonAssignRows(initial, totalAbs){
-  const wrap = document.getElementById('pAssignList');
-  wrap.innerHTML = PEOPLE.map(p => {
-    const existing = initial.find(a => a.person === p);
-    const checked = !!existing;
-    const val = existing ? Math.abs(existing.amount) : '';
-    return `<div class="assign-row" data-person="${escAttr(p)}">
-      <label><input type="checkbox" ${checked?'checked':''}><span class="pdot" style="background:${PEOPLE_COLORS[p]}"></span>${p}</label>
-      <input type="number" min="0" step="0.01" value="${val}" ${checked?'':'disabled'}>
-    </div>`;
-  }).join('');
-  wrap.querySelectorAll('.assign-row').forEach(row => {
-    const cb = row.querySelector('input[type=checkbox]');
-    const inp = row.querySelector('input[type=number]');
-    cb.addEventListener('change', () => { inp.disabled = !cb.checked; if(!cb.checked) inp.value=''; updatePersonAssignSum(totalAbs); });
-    inp.addEventListener('input', () => updatePersonAssignSum(totalAbs));
-  });
-  updatePersonAssignSum(totalAbs);
-}
-function updatePersonAssignSum(totalAbs){
-  const rows = document.querySelectorAll('#pAssignList .assign-row');
-  let sum = 0;
-  rows.forEach(row => {
-    const cb = row.querySelector('input[type=checkbox]');
-    const inp = row.querySelector('input[type=number]');
-    if(cb.checked) sum += parseFloat(inp.value) || 0;
-  });
-  const el = document.getElementById('pAssignSum');
-  const diff = Math.abs(sum - totalAbs);
-  el.textContent = fmt(sum) + ' fordelt af ' + fmt(totalAbs);
-  el.style.color = diff > 0.5 ? 'var(--negative)' : 'var(--positive)';
-}
-document.getElementById('pEqualSplit').addEventListener('click', () => {
-  const tx = transactions.find(t => t.id === pEditId);
-  if(!tx) return;
-  const totalAbs = Math.abs(tx.amount);
-  const rows = document.querySelectorAll('#pAssignList .assign-row');
-  const checkedRows = Array.from(rows).filter(row => row.querySelector('input[type=checkbox]').checked);
-  if(!checkedRows.length){ alert('Markér mindst én person først.'); return; }
-  const base = Math.floor((totalAbs/checkedRows.length)*100)/100;
-  let assigned = 0;
-  checkedRows.forEach((row,i) => {
-    const inp = row.querySelector('input[type=number]');
-    if(i === checkedRows.length-1){ inp.value = (totalAbs-assigned).toFixed(2); }
-    else { inp.value = base.toFixed(2); assigned += base; }
-  });
-  updatePersonAssignSum(totalAbs);
+setupAssigner('p', {
+  total: () => { const tx = transactions.find(t => t.id === pEditId); return tx ? Math.abs(tx.amount) : 0; },
+  pick: persons => { const tx = transactions.find(t => t.id === pEditId); closePersonPopup(); if(tx) applyAssignments([tx], t => splitEqually(t.amount, persons)); }
 });
 function closePersonPopup(){ document.getElementById('pModalOverlay').classList.remove('show'); pEditId = null; }
 document.getElementById('pCancel').addEventListener('click', closePersonPopup);
 document.getElementById('pSave').addEventListener('click', () => {
   const tx = transactions.find(t => t.id === pEditId);
   if(!tx) return;
-  const totalAbs = Math.abs(tx.amount);
-  const sign = tx.amount >= 0 ? 1 : -1;
-  const rows = document.querySelectorAll('#pAssignList .assign-row');
-  let assignments = [], sumPortions = 0;
-  rows.forEach(row => {
-    const cb = row.querySelector('input[type=checkbox]');
-    const inp = row.querySelector('input[type=number]');
-    if(cb.checked){
-      const portion = parseFloat(inp.value) || 0;
-      if(portion > 0){ assignments.push({person: row.dataset.person, amount: sign*portion}); sumPortions += portion; }
-    }
-  });
+  if(!assigners.p.touched){ closePersonPopup(); return; }
+  const sign = tx.amount >= 0 ? 1 : -1, portions = assigners.p.read();
   const fail = (m) => { alert(m); document.getElementById('pCancel').style.display = ''; };
-  if(!assignments.length){ fail('Vælg mindst én person, og angiv beløb.'); return; }
-  if(Math.abs(sumPortions - totalAbs) > 0.5){ fail('Fordelingen summer ikke til beløbet. Brug "Fordel ligeligt", eller ret beløbene så de summer korrekt.'); return; }
-  const before = (tx.assignments || []).map(a => ({...a}));
+  if(!portions.length){ fail('Vælg mindst én person.'); return; }
+  if(Math.abs(portions.reduce((s, a) => s + a.amount, 0) - Math.abs(tx.amount)) > 0.5){ fail('Fordelingen passer ikke med beløbet. Tryk "Fordel ligeligt", eller ret beløbene.'); return; }
   closePersonPopup();
-  if(JSON.stringify(before) === JSON.stringify(assignments)) return;
-  tx.assignments = assignments;
-  renderAll();
-  if(window.BronimoSheet) BronimoSheet.saved(() => { tx.assignments = before; renderAll(); });
+  applyAssignments([tx], () => portions.map(a => ({person: a.person, amount: sign * a.amount})));
+});
+// Enter i et felt = knappen nederst
+[['modalOverlay', 'mSave'], ['pModalOverlay', 'pSave'], ['bpModalOverlay', 'bpSave']].forEach(([ov, btn]) => {
+  document.getElementById(ov).addEventListener('keydown', e => {
+    if(e.key !== 'Enter' || e.isComposing || !e.target.matches('input:not([type=checkbox])')) return;
+    e.preventDefault();
+    if(e.target.id === 'mDesc'){
+      suggestForNew();
+      if(!document.getElementById('mAmount').value){ document.getElementById('mAmount').focus(); return; }
+    }
+    document.getElementById(btn).click();
+  });
 });
 // Tryk udenfor eller Esc = luk = gem, for de tre redigeringsvinduer
 [['modalOverlay', 'mSave'], ['pModalOverlay', 'pSave'], ['abLineOverlay', 'abLSave']].forEach(([ov, btn]) => {
@@ -5819,77 +5864,29 @@ let bulkPersonPrefix = 'overblik';
 function openBulkPersonPopup(prefix){
   bulkPersonPrefix = prefix || 'overblik';
   if(!selSet(bulkPersonPrefix).size){ alert('Markér mindst én postering først.'); return; }
-  renderBulkPersonRows();
+  assigners.bp.open([]);
   document.getElementById('bpModalOverlay').classList.add('show');
 }
-function renderBulkPersonRows(){
-  const wrap = document.getElementById('bpAssignList');
-  wrap.innerHTML = PEOPLE.map(p => `<div class="assign-row" data-person="${escAttr(p)}">
-      <label><input type="checkbox"><span class="pdot" style="background:${PEOPLE_COLORS[p]}"></span>${p}</label>
-      <input type="number" min="0" max="100" step="0.1" value="" disabled placeholder="%">
-    </div>`).join('');
-  wrap.querySelectorAll('.assign-row').forEach(row => {
-    const cb = row.querySelector('input[type=checkbox]');
-    const inp = row.querySelector('input[type=number]');
-    cb.addEventListener('change', () => { inp.disabled = !cb.checked; if(!cb.checked) inp.value=''; updateBulkPctSum(); });
-    inp.addEventListener('input', updateBulkPctSum);
-  });
-  updateBulkPctSum();
-}
-function updateBulkPctSum(){
-  const rows = document.querySelectorAll('#bpAssignList .assign-row');
-  let sum = 0;
-  rows.forEach(row => {
-    const cb = row.querySelector('input[type=checkbox]');
-    const inp = row.querySelector('input[type=number]');
-    if(cb.checked) sum += parseFloat(inp.value) || 0;
-  });
-  const el = document.getElementById('bpPctSum');
-  el.textContent = 'I alt ' + (Math.round(sum*10)/10) + ' %';
-  el.style.color = Math.abs(sum-100) > 0.5 ? 'var(--negative)' : 'var(--positive)';
-}
-document.getElementById('bpEqualSplit').addEventListener('click', () => {
-  const rows = document.querySelectorAll('#bpAssignList .assign-row');
-  const checkedRows = Array.from(rows).filter(row => row.querySelector('input[type=checkbox]').checked);
-  if(!checkedRows.length){ alert('Markér mindst én person først.'); return; }
-  const base = Math.floor((100/checkedRows.length)*10)/10;
-  let assigned = 0;
-  checkedRows.forEach((row,i) => {
-    const inp = row.querySelector('input[type=number]');
-    if(i === checkedRows.length-1){ inp.value = (100-assigned).toFixed(1); }
-    else { inp.value = base.toFixed(1); assigned += base; }
-  });
-  updateBulkPctSum();
-});
+const bulkSelectedTxs = () => transactions.filter(t => selSet(bulkPersonPrefix).has(t.id));
+setupAssigner('bp', {total: () => 100, pick: persons => { closeBulkPersonPopup(); applyAssignments(bulkSelectedTxs(), t => splitEqually(t.amount, persons)); }});
 function closeBulkPersonPopup(){ document.getElementById('bpModalOverlay').classList.remove('show'); }
 document.getElementById('bpCancel').addEventListener('click', closeBulkPersonPopup);
 document.getElementById('bpSave').addEventListener('click', () => {
-  const rows = document.querySelectorAll('#bpAssignList .assign-row');
-  let shares = [], sumPct = 0;
-  rows.forEach(row => {
-    const cb = row.querySelector('input[type=checkbox]');
-    const inp = row.querySelector('input[type=number]');
-    if(cb.checked){
-      const pct = parseFloat(inp.value) || 0;
-      if(pct > 0){ shares.push({person: row.dataset.person, pct}); sumPct += pct; }
-    }
-  });
+  const shares = assigners.bp.read(), sumPct = shares.reduce((s, a) => s + a.amount, 0);
   if(!shares.length){ alert('Vælg mindst én person.'); return; }
-  if(Math.abs(sumPct - 100) > 0.5){ alert('Procenterne summer ikke til 100%. Brug "Fordel ligeligt", eller ret procenterne.'); return; }
-  transactions.forEach(t => {
-    if(!selSet(bulkPersonPrefix).has(t.id)) return;
-    const totalAbs = Math.abs(t.amount);
-    const sign = t.amount >= 0 ? 1 : -1;
+  if(Math.abs(sumPct - 100) > 0.5){ alert('Procenterne giver ikke 100 %. Tryk "Fordel ligeligt", eller ret dem.'); return; }
+  const equal = assigners.bp.equal();
+  closeBulkPersonPopup();
+  applyAssignments(bulkSelectedTxs(), t => {
+    if(equal) return splitEqually(t.amount, shares.map(s => s.person));
+    const totalAbs = Math.abs(t.amount), sign = t.amount >= 0 ? 1 : -1;
     let assigned = 0;
-    t.assignments = shares.map((s,i) => {
-      let portion;
-      if(i === shares.length-1){ portion = Math.round((totalAbs-assigned)*100)/100; }
-      else { portion = Math.round(totalAbs * s.pct/100 * 100)/100; assigned += portion; }
-      return {person: s.person, amount: sign*portion};
+    return shares.map((s, i) => {
+      const portion = Math.round((i === shares.length - 1 ? totalAbs - assigned : totalAbs * s.amount / 100) * 100) / 100;
+      assigned += portion;
+      return {person: s.person, amount: sign * portion};
     });
   });
-  closeBulkPersonPopup();
-  renderAll();
 });
 
 /* ---------- Gem / indlæs som fil ---------- */
@@ -6297,6 +6294,7 @@ document.getElementById('saveDirectBtn').addEventListener('click', () => saveToS
 
 /* ---------- Indstillinger UI ---------- */
 function syncSettingsUI(){
+  document.getElementById('settingPersonHistory').checked = !!settings.personSuggestFromHistory;
   document.getElementById('settingCategoryHistory').checked = !!settings.categorySuggestFromHistory;
   document.getElementById('settingDuplicateWarning').checked = !!settings.duplicateWarning;
   document.getElementById('settingFixedDetection').checked = !!settings.fixedExpenseDetection;
@@ -6305,6 +6303,7 @@ function syncSettingsUI(){
   document.getElementById('settingSalaryShift').checked = !!settings.salaryShift;
   document.getElementById('settingSalaryShiftDay').value = +settings.salaryShiftDay || 25;
 }
+document.getElementById('settingPersonHistory').addEventListener('change', e => { settings.personSuggestFromHistory = e.target.checked; renderAll(); });
 document.getElementById('settingCategoryHistory').addEventListener('change', e => { settings.categorySuggestFromHistory = e.target.checked; renderAll(); });
 document.getElementById('settingDuplicateWarning').addEventListener('change', e => { settings.duplicateWarning = e.target.checked; renderAll(); });
 document.getElementById('settingFixedDetection').addEventListener('change', e => { settings.fixedExpenseDetection = e.target.checked; renderAll(); });
@@ -6398,7 +6397,7 @@ function buildTransactions(header, body, mapping, account){
         date, desc, note:'', amount,
         category: categorize(desc),
         categoryManual: false,
-        assignments: [{person: defaultAssignPerson(), amount}],
+        assignments: splitEqually(amount, historicalPersonsFor(desc, amount) || [defaultAssignPerson()]),
         account: account || '',
         fixed: false,
         source: 'csv'
@@ -6437,6 +6436,13 @@ function dedupAndAppend(newTxs){
   });
   return {added, skipped, softDupes};
 }
+// Kun mulige dubletter kræver et OK. Ellers går man direkte til gennemgangen, hvor beskeden står på det første kort
+function importDone(text, softDupes, newTxs, added){
+  const review = settings.reviewAfterImport && added;
+  if(softDupes.length) alert(text + describeSoftDupes(softDupes));
+  else if(!review && window.BronimoSheet) BronimoSheet.toast(text);
+  if(review) openReview(newTxs, softDupes.length ? '' : text);
+}
 function describeSoftDupes(softDupes){
   if(!softDupes.length) return '';
   const lines = softDupes.slice(0, 8).map(d => `• ${d.newTx.date.toLocaleDateString('da-DK')} — ${fmt(Math.abs(d.newTx.amount))} — "${d.newTx.desc}" ligner "${d.existing.desc}"`);
@@ -6468,8 +6474,7 @@ document.getElementById('applyMapping').addEventListener('click', () => {
   document.getElementById('mappingBox').classList.remove('show');
   document.getElementById('resetBtn').style.display = 'inline-block';
   renderAll();
-  alert(`${added} nye posteringer tilføjet${pendingAccount ? ' fra "'+pendingAccount+'"' : ''}${skipped ? ', '+skipped+' sprunget over som dubletter' : ''}.` + describeSoftDupes(softDupes));
-  if(settings.reviewAfterImport && added) openReview(newTxs);
+  importDone(`${added} nye posteringer tilføjet${pendingAccount ? ' fra "'+pendingAccount+'"' : ''}${skipped ? ', '+skipped+' sprunget over som dubletter' : ''}.`, softDupes, newTxs, added);
 });
 let pendingAccount = '';
 // Nogle banker gemmer CSV i det ældre Windows-format, hvor æ, ø og å ellers går tabt
@@ -6491,8 +6496,7 @@ function handleFile(file){
       renderAccountsTab();
       document.getElementById('resetBtn').style.display = 'inline-block';
       renderAll();
-      alert(`${added} nye posteringer tilføjet fra "${pendingAccount}"${skipped ? ', '+skipped+' sprunget over som dubletter' : ''}.` + describeSoftDupes(softDupes));
-  if(settings.reviewAfterImport && added) openReview(newTxs);
+      importDone(`${added} nye posteringer tilføjet fra "${pendingAccount}"${skipped ? ', '+skipped+' sprunget over som dubletter' : ''}.`, softDupes, newTxs, added);
     } else {
       showMappingUI(rawParsed.header, guess);
     }
